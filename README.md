@@ -39,6 +39,9 @@ Credits  Downstream credit return → Credit counters → Transfer eligibility
 
 Each input VC has a state machine. A valid head moves the lane from `IDLE` through `ROUTING` and `VA` to `ACTIVE`. A switch grant for the final flit returns the lane to `IDLE`.
 
+<img width="4500" height="2900" alt="Duato_Router_LLD (1)" src="https://github.com/user-attachments/assets/baddef84-e906-4618-9790-88b330d359cf" />
+
+
 ## Repository layout
 
 | Source | Function |
