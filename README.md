@@ -1,104 +1,88 @@
-# Corrected Duato-based 5-port NoC RTL — proposed revision
+# Design and Implementation of a Parameterized Network-on-Chip with Duato-Based Adaptive Routing
 
-This is a new revision of the supplied ZIP, not an overwrite of the original.
-All 13 RTL modules are included. Interfaces at the mesh boundary are unchanged.
-Default design: 5 ports (N,E,S,W,L), 4 VCs, depth 4, 32-bit flits, 4x4 mesh.
-The 4x5 regression mesh deliberately includes coordinate (3,4).
+**Group 5 · PGCP-VLSI · C-DAC Hyderabad**
 
-## Routing policy (preserved)
-- VC1..VC(N-1): minimal adaptive directions (X and/or Y toward destination).
-- VC0: next-hop deterministic X-first XY from the CURRENT router.
-- At each router, a packet head may return from VC0 to an adaptive VC.
-- Select the free adaptive output VC with the highest positive credit count;
-  ties: lowest port, then lowest VC. If none, try XY VC0 with positive credits.
-  If no eligible output VC has space, stay in VA and retry on a later cycle.
-- A downstream VC is reserved per packet, not independently per body flit.
-  BODY/TAIL use the latched output port and VC until the packet tail departs.
-- No deadlock detection hardware is introduced. This is an avoidance policy,
-  not a proof of deadlock freedom. The full extended dependency graph, VC
-  reservation/release protocol, arbitration, and sink assumptions need proof.
+This SystemVerilog project connects processing elements through a configurable 2D mesh. Each router uses downstream buffer availability to select a shortest path. When the adaptive channels are unavailable, the router can request an X-first escape channel.
 
-## Changes from supplied version
+## Highlights
 
-| Review item | Change |
-|---|---|
-| Zero-credit allocation | VA requires a positive credit; allows escape fallback instead of locking a blocked adaptive selection. |
-| Congestion comparison | Search all eligible adaptive VCs, not just first free VC per port. |
-| FIFO non-power-of-two depths | Explicit wrap at DEPTH-1; local count width, depth 1 support. |
-| Full FIFO simultaneous read/write | Accept replacement on simultaneous pop; illegal overflow/underflow asserted. |
-| Credit underflow/overflow | Guard counters and assert protocol violations. |
-| Destination bounds | NX/NY propagated into route computation; invalid packet head held and flagged in simulation. |
-| Missing neighbors | Per-router enabled-port mask prevents VA/credit use on disconnected ports. |
-| Packet framing | Validate HEAD/HEAD_TAIL at start, BODY/TAIL after HEAD; fail-fast simulation checks. |
-| Switch matching | Existing two-stage RR policy plus optional greedy completion of unmatched pairs. |
-| Long VA path | Constant wrap arithmetic replaces modulo for NI search. MAX_VA_GRANTS limits grants per cycle if desired; this does not guarantee timing improvement. |
-| Parameter consistency | Fixed 5-port topology, derived widths not independently configured, guards for invalid configuration. |
-| Testbench | Self-checking unit and multi-source mesh regressions, assertions and progress timeout. |
+- The default mesh contains 16 routers. Each has North, East, South, West and Local ports.
+- Each input stores up to 16 flits across four independent virtual channels (VCs).
+- A head flit reserves an output port and VC for its packet. Body and tail flits reuse that reservation.
+- Two stages of round-robin arbitration drive a 5 × 5 crossbar. An optional completion pass matches remaining eligible inputs and outputs.
+- Per-VC credit counters prevent transmission to a full downstream buffer.
 
-Three unchanged datapath modules are included: crossbar, registered output
-stage, registered credit return. The standalone RR helper remains available;
-the revised switch allocator maintains its own pointers.
+## Routing policy
 
-## Architecture options and trade-offs
-- COMPLETE_MATCH=1 (default): add a greedy completion pass to the original
-  two-stage arbitration. This yields a maximal matching of eligible requests,
-  not necessarily maximum cardinality; it can cost combinational delay.
-  Set COMPLETE_MATCH=0 on duato_mesh_top or duato_router_top for the original
-  two-stage LLD behavior. Round-robin pointers advance on actual transfers.
-- MAX_VA_GRANTS defaults to NUM_PORTS*NUM_VCS (no extra grant limit).
-  Reducing it trades allocation throughput for fewer grants per cycle.
-  It is NOT a synthesized area/timing guarantee; measure Fmax/area and consider
-  pipelining in a separate microarchitecture change if required.
-- A free reservation is not equivalent to a free downstream buffer slot.
-  Positive-credit allocation is a deliberate policy change. Credits are
-  reserved when the output register loads, not again when the link transmits.
-- Invalid traffic is not repaired or dropped automatically: a malformed head
-  or body stalls its lane and triggers a simulation fatal assertion. Overflow
-  is rejected and flagged. Valid credit-respecting traffic must never overflow.
-  Hardware recovery/error reporting would require an additional interface.
-- A PE must maintain its own input credits, send well-formed packets in order
-  within each VC, and return each consumed output flit's credit exactly once.
-  Independent PE sources may inject on any legal VC, including VC0.
-- Default standalone router has all ports enabled; set its PORT_ENABLE parameter
-  if ports are absent. The mesh top computes enable masks automatically.
-- Edit NUM_VCS (>=2), VC_DEPTH (>=1), FLIT_WIDTH, X_WIDTH, Y_WIDTH in the package.
-  Coordinate widths must be positive, mesh sizes must fit them, and payload
-  width must remain positive. The regression benches assume default-like
-  parameters as explicitly asserted by each bench. Alternative configurations
-  require their own verification.
+| Channel | Eligible outputs | Selection rule |
+| --- | --- | --- |
+| VC1–VC3 | Directions that reduce the remaining Manhattan distance | Select the free VC with the most positive credits. Break ties by port index, then VC index. |
+| VC0 | X first, then Y, from the current router | Request the escape VC if no adaptive candidate qualifies. It must be free and have credit. |
+| Local delivery | Local port | Eject the packet when both destination coordinates match. |
 
-## Run in QuestaSim (from this extracted folder)
+If neither allocation succeeds, the head waits and retries. The next router makes a fresh decision. For example, a packet at (0, 2) bound for (3, 4) takes its first escape hop to (1, 2). There it may use an adaptive VC again. The unit test checks this transition.
 
-```sh
-vlib work
+## Router architecture
+
+```text
+Data     Input VC FIFOs → VC multiplexer → 5 × 5 crossbar → Output registers
+Control  Route computation → VC allocation → Switch allocation
+Credits  Downstream credit return → Credit counters → Transfer eligibility
+```
+
+Each input VC has a state machine. A valid head moves the lane from `IDLE` through `ROUTING` and `VA` to `ACTIVE`. A switch grant for the final flit returns the lane to `IDLE`.
+
+## Repository layout
+
+| Source | Function |
+| --- | --- |
+| `duato_pkg.sv` | Shared types, parameters and encodings |
+| `duato_mesh_top.sv`, `duato_router_top.sv` | Mesh wiring and router integration |
+| `duato_vc_fifo.sv`, `duato_vc_lane.sv` | Input buffering and packet state |
+| `duato_route_compute.sv`, `duato_vc_alloc.sv` | Minimal directions, XY fallback and VC reservations |
+| `duato_sw_alloc.sv`, `duato_rr_arb.sv` | Switch allocator with internal arbitration and a separate reusable arbiter |
+| `duato_crossbar.sv`, `duato_output_stage.sv` | Flit selection, output registers and reservation release |
+| `duato_credit_mgr.sv`, `duato_credit_return.sv` | Downstream capacity and upstream credit returns |
+| `tb_units.sv`, `tb_smoke.sv` | Self-checking component and mesh tests |
+| `sources.f`, `run_questa.do` | Compilation order and regression script |
+
+## Default parameters
+
+| Parameter | Default | Scope |
+| --- | --- | --- |
+| `NX` × `NY` | 4 × 4 | Mesh dimensions |
+| `NUM_PORTS` | 5 | Fixed router topology |
+| `NUM_VCS` | 4 | Channels per input |
+| `VC_DEPTH` | 4 | Flits per FIFO |
+| `FLIT_WIDTH` | 32 | Bits per flit |
+| `X_WIDTH`, `Y_WIDTH` | 4 each | Destination coordinate widths |
+
+The default flit carries the type in bits [31:30], destination X in [29:26], destination Y in [25:22] and payload in [21:0]. Each link carries a separate two-bit VC identifier and a valid flag.
+
+## Getting started
+
+Open PowerShell in the repository root with QuestaSim on PATH. Run both tests with `vsim -c -do run_questa.do` or use the individual commands below.
+
+```powershell
+if (!(Test-Path work)) { vlib work }
 vlog -sv -f sources.f
 vsim -c work.tb_units -do "run -all; quit -f"
 vsim -c work.tb_smoke -do "run -all; quit -f"
 ```
 
-Or use `vsim -c -do run_questa.do` on a QuestaSim installation.
-Compile the package before the other sources; do not mix the old RTL and this
-revision in the same compilation. For synthesis use the 13 RTL files only,
-with duato_mesh_top or duato_router_top as the top level; omit both tb files.
-
-Expected successful regression messages:
-- PASS tb_units: FIFO depths 1/3/5, route validation, credit-aware VA, escape/adaptive, matching, credits
-- PASS tb_smoke: 240 flits, 80 packets delivered ... cycles
-
-The unit test intentionally checks input VC0 can select an adaptive output,
-fallback when adaptive credits are zero, wait when all credits are zero,
-duplicate-VC avoidance, completion-pass matching, credit exhaustion/return,
-disabled boundary credits, and FIFO wraparound/full simultaneous push/pop.
-The mesh test injects 80 three-flit packets from 20 simultaneous sources over
-four rounds with credit-respecting injection and delayed sink credit returns.
-It checks destination, payload, flit type, per-packet flit order, duplicates,
-missing flits (timeout), source and sink credit accounting.
-
 ## Verification status
-Static source review and package/file-list checks only. No HDL compiler,
-simulator or synthesis tool was installed in the editing environment. These
-are proposed corrections and runnable test sources, NOT a new passing QuestaSim
-transcript. The old transcript is deliberately excluded. Run both tests and
-inspect all assertions, then perform lint, synthesis/timing, stress, functional
-coverage, and formal deadlock/liveness analysis before merging or claiming
-the design is deadlock-free. Performance claims require measurements.
+
+| Test | Scope | Reported result in QuestaSim 2021.1 |
+| --- | --- | --- |
+| `tb_units` | FIFO depths 1, 3 and 5, routing, allocation, matching and credits | PASS |
+| `tb_smoke` | 20 sources on a 4 × 5 mesh | PASS · 80 packets, 240 flits in 84 cycles |
+
+The smoke test uses a fifth row to include destination (3, 4). The 84 cycles cover the complete workload. QuestaSim reported two port-kind warnings for `fifo_head` and zero errors in this run.
+
+Open verification work includes sustained contention, starvation checks and a network-wide deadlock-freedom proof.
+
+## Team
+
+**Students** · Md. Abdul Kalam, Md. Fawaz Ansari, Md. Khidash, P. Ananditha
+
+**Mentors** · Mr. Abhinandan, Mr. Khalid
