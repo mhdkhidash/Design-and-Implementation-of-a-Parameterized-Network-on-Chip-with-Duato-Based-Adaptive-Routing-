@@ -2,25 +2,29 @@
 
 **Group 5 · PGCP-VLSI · C-DAC Hyderabad**
 
-This SystemVerilog project connects processing elements through a configurable 2D mesh. Each router uses downstream buffer availability to select a shortest path. When the adaptive channels are unavailable, the router can request an X-first escape channel.
+**Duato-based adaptive routing** is the central design feature of this parameterized SystemVerilog Network-on-Chip. At each router, a packet can take any shortest-path direction with an eligible adaptive virtual channel (VC). When none is available, the router tries a dedicated XY escape channel.
 
 ## Highlights
 
-- The default mesh contains 16 routers. Each has North, East, South, West and Local ports.
-- Each input stores up to 16 flits across four independent virtual channels (VCs).
-- A head flit reserves an output port and VC for its packet. Body and tail flits reuse that reservation.
-- Two stages of round-robin arbitration drive a 5 × 5 crossbar. An optional completion pass matches remaining eligible inputs and outputs.
-- Per-VC credit counters prevent transmission to a full downstream buffer.
+- **Duato-based routing with an XY escape channel.** VC1–VC3 support minimal adaptive routing. VC0 follows deterministic X-first routing from the current router.
+- **Credit-aware path selection.** The allocator compares free adaptive VCs across all minimal outputs and selects the one with the most available downstream buffer slots.
+- **Per-hop routing decisions.** A packet that arrives on VC0 can return to an adaptive VC at the next allocation.
+- **Parameterized 2D mesh.** The default 4 × 4 network connects 16 five-port routers. Each input has four VCs with four flit slots each.
+- **Wormhole switching.** The head reserves a port and VC for the packet. Two stages of round-robin arbitration schedule flits through a 5 × 5 crossbar.
 
-## Routing policy
+## Duato-based adaptive routing
+
+`duato_route_compute.sv` identifies the minimal output directions and the XY escape port. `duato_vc_alloc.sv` uses VC reservations and credit counts to choose the next hop. The fallback decision is local and requires no deadlock detector.
 
 | Channel | Eligible outputs | Selection rule |
 | --- | --- | --- |
-| VC1–VC3 | Directions that reduce the remaining Manhattan distance | Select the free VC with the most positive credits. Break ties by port index, then VC index. |
+| VC1–VC3 | Directions that reduce the remaining Manhattan distance | Choose the free VC with the highest credit count above zero. Break ties by port index, then VC index. |
 | VC0 | X first, then Y, from the current router | Request the escape VC if no adaptive candidate qualifies. It must be free and have credit. |
 | Local delivery | Local port | Eject the packet when both destination coordinates match. |
 
-If neither allocation succeeds, the head waits and retries. The next router makes a fresh decision. For example, a packet at (0, 2) bound for (3, 4) takes its first escape hop to (1, 2). There it may use an adaptive VC again. The unit test checks this transition.
+If neither allocation succeeds, the head waits and retries.
+
+**Example.** At (0, 2), a packet bound for (3, 4) can move east or north. If no adaptive VC qualifies on either output and east VC0 is available with credit, the packet moves east to (1, 2) on VC0. At (1, 2), it can take an adaptive VC north to (1, 3) if that VC wins allocation.
 
 ## Router architecture
 
@@ -71,6 +75,8 @@ vsim -c work.tb_smoke -do "run -all; quit -f"
 ```
 
 ## Verification status
+
+**Duato routing tests.** `tb_units.sv` checks that the allocator selects the highest-credit adaptive VC for a VC0 input, falls back to XY VC0 when adaptive credits are exhausted and withholds the grant when all credits are zero.
 
 | Test | Scope | Reported result in QuestaSim 2021.1 |
 | --- | --- | --- |
