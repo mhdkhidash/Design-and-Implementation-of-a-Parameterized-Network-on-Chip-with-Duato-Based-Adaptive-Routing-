@@ -1,0 +1,15 @@
+duato_pkg.sv
+duato_vc_fifo.sv
+duato_route_compute.sv
+duato_vc_lane.sv
+duato_vc_alloc.sv
+duato_rr_arb.sv
+duato_sw_alloc.sv
+duato_crossbar.sv
+duato_output_stage.sv
+duato_credit_mgr.sv
+duato_credit_return.sv
+duato_router_top.sv
+duato_mesh_top.sv
+tb_units.sv
+tb_smoke.sv
