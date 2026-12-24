@@ -1,6 +1,8 @@
 # Design and Implementation of a Parameterized Network-on-Chip with Duato-Based Adaptive Routing
 
 **Group 5 · PGCP-VLSI · C-DAC Hyderabad**
+![Uploading Teamspace Home.png…]()
+
 
 **Duato-based adaptive routing** is the central design feature of this parameterized SystemVerilog Network-on-Chip. At each router, a packet can take any shortest-path direction with an eligible adaptive virtual channel (VC). When none is available, the router tries a dedicated XY escape channel.
 
