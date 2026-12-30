@@ -8,6 +8,8 @@ A SystemVerilog mesh of credit-controlled routers. The verification and hardware
 
 This Group 5 design extends the virtual-channel router from C-DAC's [earlier Track B NoC project](https://github.com/cdacvlsiprojects/feb2026/tree/main/Design-and-Implementation-of-Parameterized-Network-On-Chip-Router). The current implementation and verification results below are specific to the optimized Duato-based variant.
 
+**New to the project?** Start with the [reading roadmap](#reading-roadmap), then follow the [simulation instructions](#run-the-standard-regression).
+
 ## Results at a glance
 
 | Measurement | Result |
@@ -40,6 +42,34 @@ flowchart TD
 
 VC1–VC3 use minimal adaptive directions. The allocator ranks free adaptive VCs by downstream credits and uses VC0 in the XY direction when adaptive options are unavailable. Allocation is per hop. This version allows a packet arriving on VC0 to return to an adaptive VC. Deadlock freedom has not been formally established for these rules.
 
+## Reading roadmap
+
+Follow these steps in order. All source files are inside the [NoC project folder](NoC/).
+
+| Step | Start with | What to understand |
+|---:|---|---|
+| 1 | [`duato_pkg.sv`](NoC/rtl/duato_pkg.sv) | Shared parameters, port and VC IDs, 32-bit flit format and head/body/tail types. |
+| 2 | [`duato_mesh_top.sv`](NoC/rtl/duato_mesh_top.sv), [`duato_router_top.sv`](NoC/rtl/duato_router_top.sv) | How the mesh connects routers, and how one five-port router connects its internal blocks. |
+| 3 | [`duato_vc_fifo.sv`](NoC/rtl/duato_vc_fifo.sv), [`duato_vc_lane.sv`](NoC/rtl/duato_vc_lane.sv) | Input buffering and the per-VC state machine: IDLE → ROUTING → VA → ACTIVE. |
+| 4 | [`duato_route_compute.sv`](NoC/rtl/duato_route_compute.sv), [`duato_vc_alloc.sv`](NoC/rtl/duato_vc_alloc.sv) | Legal minimal directions, XY escape direction and reservation of a downstream VC based on credits. |
+| 5 | [`duato_sw_alloc.sv`](NoC/rtl/duato_sw_alloc.sv), [`duato_crossbar.sv`](NoC/rtl/duato_crossbar.sv), [`duato_output_stage.sv`](NoC/rtl/duato_output_stage.sv) | Switch arbitration, flit selection, registered output and reservation release. [`duato_rr_arb.sv`](NoC/rtl/duato_rr_arb.sv) is a reusable arbiter. |
+| 6 | [`duato_credit_mgr.sv`](NoC/rtl/duato_credit_mgr.sv), [`duato_credit_return.sv`](NoC/rtl/duato_credit_return.sv) | How downstream buffer space limits transfers and how FIFO pops return credits upstream. |
+| 7 | [`tb_units.sv`](NoC/sim/tb_units.sv), [`tb_alloc.sv`](NoC/sim/tb_alloc.sv), [`tb_route_grid.sv`](NoC/verification/tb_route_grid.sv) | Begin with individual block tests. Then read the mesh tests in [`closure/`](NoC/closure/) to see traffic generation, checking and coverage. |
+| 8 | [`VERIFICATION.md`](NoC/VERIFICATION.md), [`run_closure.ps1`](NoC/run_closure.ps1), [`RESULTS.md`](NoC/reports/RESULTS.md) | Run the complete QuestaSim regression, inspect coverage and understand the measured results. |
+| 9 | [`demo.sv`](NoC/demo.sv), [`fpga/`](NoC/fpga/), [`build.tcl`](NoC/build.tcl) | Move from simulation to synthesis, implementation and the ZedBoard demo. Follow the [board guide](NoC/docs/ZEDBOARD.md). |
+
+### Follow a packet
+
+For a packet travelling from router (0,0) to (1,0):
+
+1. The Local input receives the head flit and stores it in its assigned VC FIFO.
+2. Route computation identifies East as the minimal output. VC allocation tries an eligible adaptive VC, or XY escape VC0 if needed.
+3. Switch allocation grants a transfer when the reserved downstream VC has credit. The crossbar selects the flit and the output stage sends it east.
+4. Body and tail flits follow the reserved path. The tail releases the reservation, and each FIFO pop returns a credit to the upstream router.
+5. At (1,0), the destination matches the router coordinates, so the packet is delivered to its Local port.
+
+Use the ordered [`rtl_only.f`](NoC/rtl_only.f) source list when compiling. Do not compile every SystemVerilog file recursively; the verification folders include alternative testbench versions.
+
 ## Verification scope
 
 The [coverage review](NoC/reports/LINE_REVIEW.md) links observed line misses to the new single-flit, diagonal and grid tests. Standard runs create Iteration6_Reports.zip with detailed and summary reports.
@@ -58,27 +88,6 @@ The script uses five mesh seeds and writes reports under `NoC/iteration6_standar
 ## Build the ZedBoard demo
 
 In a fresh Vivado Tcl session, change into `NoC/` and run `source build.tcl`. The script targets xc7z020clg484-1. Follow [board instructions](NoC/docs/ZEDBOARD.md) to check timing, resource use and pin assignments before programming. The hardware design does not import simulation sources.
-
-## Project structure
-
-All design, verification and FPGA sources are in the [NoC project folder](NoC/).
-
-| Path within NoC | Purpose |
-|---|---|
-| [rtl/](NoC/rtl/) | 13 optimized package and design files |
-| [sim/](NoC/sim/) | Individual checks, updated unit test, smoke and demo scoreboards |
-| [verification/](NoC/verification/) | Base mesh and escape allocator coverage tests |
-| [closure/](NoC/closure/) | Extended mesh tests, shared driver and Python report analyzer |
-| [reports/](NoC/reports/) | Coverage analysis, measured results and portable simulation evidence |
-| [docs/](NoC/docs/) | ZedBoard build and programming guide |
-| [fpga/](NoC/fpga/) | Board top and constraints |
-| [demo.sv](NoC/demo.sv) | Synthesizable packet generator and checker |
-| [rtl_only.f](NoC/rtl_only.f) | Ordered design source list |
-| [run_closure.ps1](NoC/run_closure.ps1) | Standard and optional robustness regressions |
-| [run_questa.ps1](NoC/run_questa.ps1) | Shorter base suite with optional demo scoreboard |
-| [build.tcl](NoC/build.tcl) | Vivado implementation and reports |
-
-Use the supplied source lists. Compiling every SystemVerilog file recursively would compile multiple versions of the same testbench.
 
 ## Team
 
