@@ -25,8 +25,8 @@ module duato_mesh_top
 #(
   parameter int NX = 4,
   parameter int NY = 4,
-  parameter bit COMPLETE_MATCH = 1'b1,
-  parameter int MAX_VA_GRANTS = NUM_PORTS*NUM_VCS
+  parameter bit COMPLETE_MATCH = 1'b0,
+  parameter int MAX_VA_GRANTS = 1
 ) (
   input  logic                              clk,
   input  logic                              rst_n,

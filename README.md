@@ -2,98 +2,81 @@
 
 **Group 5 · PGCP-VLSI · C-DAC Hyderabad**
 
-<img width="2064" height="512" alt="Teamspace Home" src="https://github.com/user-attachments/assets/3c4f401e-2259-4f24-b2ae-f89bedbcd879" />
+A SystemVerilog mesh of credit-controlled routers. The verification and hardware demo use a 4 × 5 mesh of 20 routers. Each input has four virtual channels with four flit slots per channel. The optimized router registers one VC request per cycle. Independently reserved packets can traverse different outputs in parallel.
 
+This Group 5 design extends the virtual-channel router from C-DAC's [earlier Track B NoC project](https://github.com/cdacvlsiprojects/feb2026/tree/main/Design-and-Implementation-of-Parameterized-Network-On-Chip-Router). The current implementation and verification results below are specific to the optimized Duato-based variant.
 
-**Duato-based adaptive routing** is the central design feature of this parameterized SystemVerilog Network-on-Chip. At each router, a packet can take any shortest-path direction with an eligible adaptive virtual channel (VC). When none is available, the router tries a dedicated XY escape channel.
+## Results at a glance
 
-## Highlights
+| Measurement | Result |
+|---|---|
+| QuestaSim 2021.1 standard regression | **77.11% RTL code coverage by instance** across 2,687 entries |
+| Functional coverage | **100%** of the 1,780 defined bins across two covergroups |
+| Single-flit traffic | All 248 connected directional link and VC combinations |
+| Standalone scoreboard | 4,800 flits delivered, 24,000 field checks passed |
+| Earlier 4 × 5 out-of-context FPGA build | 50 MHz, +2.401 ns setup slack, +0.027 ns hold slack |
 
-- **Duato-based routing with an XY escape channel.** VC1–VC3 support minimal adaptive routing. VC0 follows deterministic X-first routing from the current router.
-- **Credit-aware path selection.** The allocator compares free adaptive VCs across all minimal outputs and selects the one with the most available downstream buffer slots.
-- **Per-hop routing decisions.** A packet that arrives on VC0 can return to an adaptive VC at the next allocation.
-- **Parameterized 2D mesh.** The default 4 × 4 network connects 16 five-port routers. Each input has four VCs with four flit slots each.
-- **Wormhole switching.** The head reserves a port and VC for the packet. Two stages of round-robin arbitration schedule flits through a 5 × 5 crossbar.
-
-## Duato-based adaptive routing
-
-`duato_route_compute.sv` identifies the minimal output directions and the XY escape port. `duato_vc_alloc.sv` uses VC reservations and credit counts to choose the next hop. The fallback decision is local and requires no deadlock detector.
-
-| Channel | Eligible outputs | Selection rule |
-| --- | --- | --- |
-| VC1–VC3 | Directions that reduce the remaining Manhattan distance | Choose the free VC with the highest credit count above zero. Break ties by port index, then VC index. |
-| VC0 | X first, then Y, from the current router | Request the escape VC if no adaptive candidate qualifies. It must be free and have credit. |
-| Local delivery | Local port | Eject the packet when both destination coordinates match. |
-
-If neither allocation succeeds, the head waits and retries.
-
-**Example.** At (0, 2), a packet bound for (3, 4) can move east or north. If no adaptive VC qualifies on either output and east VC0 is available with credit, the packet moves east to (1, 2) on VC0. At (1, 2), it can take an adaptive VC north to (1, 3) if that VC wins allocation.
+The coverage figures are reported from the December 30, 2026 run; the full regression command below regenerates the QuestaSim reports. They are not a formal proof of correctness. The current board wrapper still requires a full Vivado build and physical ZedBoard validation. See [test scope and results](reports/RESULTS.md).
 
 ## Router architecture
 
-```text
-Data     Input VC FIFOs → VC multiplexer → 5 × 5 crossbar → Output registers
-Control  Route computation → VC allocation → Switch allocation
-Credits  Downstream credit return → Credit counters → Transfer eligibility
+```mermaid
+flowchart TD
+  A["North, east, south, west and local inputs"] --> B["Four VC FIFOs per input"]
+  B --> C["Head flit route computation"]
+  C --> D["Registered VC allocator"]
+  D --> E["Two-stage round-robin switch allocation"]
+  E --> F["5 × 5 crossbar"]
+  B -->|"Selected flit"| F
+  F --> G["Registered link outputs"]
+  G -->|"Send"| H["Credit counters"]
+  I["Downstream credit returns"] --> H
+  H -->|"Available slots"| D
+  H -->|"Credit available"| E
+  E -->|"FIFO pop"| J["Credit return to upstream router"]
 ```
 
-Each input VC has a state machine. A valid head moves the lane from `IDLE` through `ROUTING` and `VA` to `ACTIVE`. A switch grant for the final flit returns the lane to `IDLE`.
+VC1–VC3 use minimal adaptive directions. The allocator ranks free adaptive VCs by downstream credits and uses VC0 in the XY direction when adaptive options are unavailable. Allocation is per hop. This version allows a packet arriving on VC0 to return to an adaptive VC. Deadlock freedom has not been formally established for these rules.
 
-<img width="4500" height="2900" alt="Duato_Router_LLD (1)" src="https://github.com/user-attachments/assets/baddef84-e906-4618-9790-88b330d359cf" />
+## Verification scope
 
+The [coverage review](reports/LINE_REVIEW.md) links observed line misses to the new single-flit, diagonal and grid tests. Standard runs create Iteration6_Reports.zip with detailed and summary reports.
 
-## Repository layout
+## Run the standard regression
 
-| Source | Function |
-| --- | --- |
-| `duato_pkg.sv` | Shared types, parameters and encodings |
-| `duato_mesh_top.sv`, `duato_router_top.sv` | Mesh wiring and router integration |
-| `duato_vc_fifo.sv`, `duato_vc_lane.sv` | Input buffering and packet state |
-| `duato_route_compute.sv`, `duato_vc_alloc.sv` | Minimal directions, XY fallback and VC reservations |
-| `duato_sw_alloc.sv`, `duato_rr_arb.sv` | Switch allocator with internal arbitration and a separate reusable arbiter |
-| `duato_crossbar.sv`, `duato_output_stage.sv` | Flit selection, output registers and reservation release |
-| `duato_credit_mgr.sv`, `duato_credit_return.sv` | Downstream capacity and upstream credit returns |
-| `tb_units.sv`, `tb_smoke.sv` | Self-checking component and mesh tests |
-| `sources.f`, `run_questa.do` | Compilation order and regression script |
-
-## Default parameters
-
-| Parameter | Default | Scope |
-| --- | --- | --- |
-| `NX` × `NY` | 4 × 4 | Mesh dimensions |
-| `NUM_PORTS` | 5 | Fixed router topology |
-| `NUM_VCS` | 4 | Channels per input |
-| `VC_DEPTH` | 4 | Flits per FIFO |
-| `FLIT_WIDTH` | 32 | Bits per flit |
-| `X_WIDTH`, `Y_WIDTH` | 4 each | Destination coordinate widths |
-
-The default flit carries the type in bits [31:30], destination X in [29:26], destination Y in [25:22] and payload in [21:0]. Each link carries a separate two-bit VC identifier and a valid flag.
-
-## Getting started
-
-Open PowerShell in the repository root with QuestaSim on PATH. Run both tests with `vsim -c -do run_questa.do` or use the individual commands below.
+Open Windows PowerShell in this directory with QuestaSim on PATH.
 
 ```powershell
-if (!(Test-Path work)) { vlib work }
-vlog -sv -f sources.f
-vsim -c work.tb_units -do "run -all; quit -f"
-vsim -c work.tb_smoke -do "run -all; quit -f"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run_closure.ps1
 ```
 
-## Verification status
+The script uses five mesh seeds and writes reports under `iteration6_standard_<timestamp>`. For a quick smoke run append `-Runs 1`. The full comparison uses all five seeds. See [verification guide](VERIFICATION.md) for the test architecture and [measured results](reports/RESULTS.md) for the regression history.
 
-**Duato routing tests.** `tb_units.sv` checks that the allocator selects the highest-credit adaptive VC for a VC0 input, falls back to XY VC0 when adaptive credits are exhausted and withholds the grant when all credits are zero.
+## Build the ZedBoard demo
 
-| Test | Scope | Reported result in QuestaSim 2021.1 |
-| --- | --- | --- |
-| `tb_units` | FIFO depths 1, 3 and 5, routing, allocation, matching and credits | PASS |
-| `tb_smoke` | 20 sources on a 4 × 5 mesh | PASS · 80 packets, 240 flits in 84 cycles |
+In a fresh Vivado Tcl session, change to this directory and run `source build.tcl`. The script targets xc7z020clg484-1. Follow [board instructions](docs/ZEDBOARD.md) to check timing, resource use and pin assignments before programming. The hardware design does not import simulation sources.
 
-The smoke test uses a fifth row to include destination (3, 4). The 84 cycles cover the complete workload. QuestaSim reported two port-kind warnings for `fifo_head` and zero errors in this run.
+## Source map
 
-Open verification work includes sustained contention, starvation checks and a network-wide deadlock-freedom proof.
+| Path | Purpose |
+|---|---|
+| rtl/ | 13 optimized package and design files |
+| sim/ | Individual checks, updated unit test, smoke and demo scoreboards |
+| verification/ | Base mesh and escape allocator coverage tests |
+| closure/ | Extended mesh tests, shared driver and Python report analyzer |
+| reports/ | Coverage analysis, measured results and portable simulation evidence |
+| docs/ | ZedBoard build and programming guide |
+| fpga/ | Board top and constraints |
+| demo.sv | Synthesizable packet generator and checker |
+| rtl_only.f | Ordered design source list |
+| run_closure.ps1 | Standard and optional robustness regressions |
+| run_questa.ps1 | Shorter base suite with optional demo scoreboard |
+| build.tcl | Vivado implementation and reports |
+
+Use the supplied source lists. Compiling every SystemVerilog file recursively would compile multiple versions of the same testbench.
 
 ## Team
+
 
 **Students** · Md. Abdul Kalam, Md. Fawaz Ansari, Md. Khidash, P. Ananditha
 

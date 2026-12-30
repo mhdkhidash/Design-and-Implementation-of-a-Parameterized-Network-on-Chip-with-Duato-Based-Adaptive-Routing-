@@ -77,28 +77,34 @@ module tb_units;
     cnt_flat[(PORT_E*NUM_VCS+1)*CNT_W +: CNT_W]=1;
     cnt_flat[(PORT_E*NUM_VCS+2)*CNT_W +: CNT_W]=4;
     cnt_flat[(PORT_N*NUM_VCS+1)*CNT_W +: CNT_W]=2;
-    #1; assert(grant[0] && grant_port[0+:PORT_ID_W]==PORT_E &&
+    @(negedge clk); assert(grant[0] && grant_port[0+:PORT_ID_W]==PORT_E &&
         grant_vc[0+:VC_ID_W]==2) else $fatal(1,"Max credit / input VC0 can return adaptive");
     // No positive adaptive credit, escape has credit. Reset to clear reservations.
     reset_router(); cnt_flat='0; req[0]=1;
     cnt_flat[(PORT_E*NUM_VCS)*CNT_W +: CNT_W]=4;
-    #1; assert(grant[0] && grant_vc[0+:VC_ID_W]==0 &&
+    @(negedge clk); assert(grant[0] && grant_vc[0+:VC_ID_W]==0 &&
         grant_port[0+:PORT_ID_W]==PORT_E) else $fatal(1,"Escape fallback");
     reset_router(); cnt_flat='0; req[0]=1;
-    #1; assert(!grant[0]) else $fatal(1,"Must wait with zero credits");
+    @(negedge clk); assert(!grant[0]) else $fatal(1,"Must wait with zero credits");
     reset_router(); cnt_flat='0;
     // Two contenders for one output VC: at most one grant.
     req[0]=1; req[1]=1; req_xy[PORT_ID_W+:PORT_ID_W]=PORT_E;
     req_adapt[NUM_PORTS+PORT_E]=1;
     cnt_flat[(PORT_E*NUM_VCS+1)*CNT_W+:CNT_W]=1;
-    #1; assert($onehot(grant)) else $fatal(1,"Duplicate VA");
+    @(negedge clk); assert($onehot(grant)) else $fatal(1,"Duplicate VA");
     reset_router();
     // Stage 1 both prefer East; input 1 also has a VC for North.
     sa_req[0]=1; sa_port[0+:PORT_ID_W]=PORT_E;
     sa_req[NUM_VCS]=1; sa_port[NUM_VCS*PORT_ID_W+:PORT_ID_W]=PORT_E;
     sa_req[NUM_VCS+1]=1; sa_port[(NUM_VCS+1)*PORT_ID_W+:PORT_ID_W]=PORT_N;
-    #1; assert($countones(sa_grant)==2 && out_valid[PORT_E] && out_valid[PORT_N])
-      else $fatal(1,"Matching completion");
+    // The optimized two-stage allocator serves East first. Its round-robin
+    // state gives the competing input the next turn and then selects North.
+    #1; assert(sa_grant===20'h00001 && out_valid===5'b00010)
+      else $fatal(1,"First East winner");
+    @(negedge clk); assert(sa_grant===20'h00010)
+      else $fatal(1,"Second East winner");
+    @(negedge clk); assert(sa_grant===20'h00021 && out_valid===5'b00011)
+      else $fatal(1,"Parallel switch grants");
     reset_router();
     assert(!credit_ok[0] && cm_counts[0+:CNT_W]==0) else $fatal(1,"Boundary credit");
     send[NUM_VCS]=1;

@@ -1,0 +1,43 @@
+# Simulator and coverage output
+work/
+obj_dir/
+transcript
+*.wlf
+*.ucdb
+*.vstf
+modelsim.ini
+vsim_stacktrace*
+iteration*_standard_*/
+iteration*_robustness_*/
+results_*/
+# Vivado local output
+build_*/
+.Xil/
+*.jou
+*.log
+*.dcp
+*.bit
+*.str
+*.runs/
+*.cache/
+*.sim/
+*.gen/
+*.hw/
+__pycache__/
+.DS_Store
+Thumbs.db
+
+# Local exports and editor files
+*.zip
+*.vcd
+*.fst
+*.pb
+*.pyc
+.vscode/
+html/
+coverage_html/
+/detailed_coverage.txt
+/functional.txt
+/rtl.txt
+/gaps.csv
+/progress.txt

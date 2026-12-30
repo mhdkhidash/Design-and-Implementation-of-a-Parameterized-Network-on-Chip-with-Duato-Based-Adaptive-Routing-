@@ -1,0 +1,26 @@
+PASS route grid valid=400 invalid=4720 total=5120
+- verification/tb_route_grid.sv:43: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 256ns; walltime 0.001 s; speed 218.263 us/s
+- Verilator: cpu 0.001 s on 1 threads; allocated 2 MB
+Iteration6 single_link_VCs=248/248 reservation_flits=3968 diagonal_flits=3840
+Iteration5 split_destination_flits=20800
+Iteration4 extra_flits=14400 body_probe=0
+Additional traffic: permutation_rectangle_flits=11904
+Directed phase: checked_flits=76736 directional_link_VCs=248/248 reset_trials=102 blocked_slots=6462 full_sink_events=9868
+PASS tb_smoke: 240 flits, 80 packets delivered in 94 cycles
+- closure/tb_smoke.sv:105: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 719us; walltime 35.054 s; speed 20.507 us/s
+- Verilator: cpu 34.984 s on 1 threads; allocated 7 MB
+Traffic seed 5020
+Iteration6 single_link_VCs=248/248 reservation_flits=3968 diagonal_flits=3840
+Iteration5 split_destination_flits=20800
+Iteration4 extra_flits=14400 body_probe=0
+Additional traffic: permutation_rectangle_flits=11904
+Directed phase: checked_flits=76736 directional_link_VCs=248/248 reset_trials=102 blocked_slots=6462 full_sink_events=9868
+PASS mesh packets=2160 flits=9120 combinations=1600/1600 blocked_source_cycles=2880 full_sink_events=178
+- closure/tb_mesh_cov.sv:123: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 789us; walltime 40.556 s; speed 19.463 us/s
+- Verilator: cpu 40.350 s on 1 threads; allocated 7 MB

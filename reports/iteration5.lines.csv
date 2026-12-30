@@ -1,0 +1,69 @@
+module,line,metric,input_subtree,missed_terms
+duato_credit_mgr,38,Condition,shared or standalone,41
+duato_credit_mgr,40,Condition,shared or standalone,41
+duato_credit_mgr,59,Expression,shared or standalone,0
+duato_mesh_top,78,Condition,shared or standalone,0
+duato_output_stage,41,Expression,shared or standalone,0
+duato_output_stage,59,Expression,shared or standalone,0
+duato_route_compute,40,Expression,connected,1312
+duato_route_compute,40,Expression,disconnected,288
+duato_route_compute,40,Expression,shared or standalone,0
+duato_route_compute,42,Condition,connected,324
+duato_route_compute,42,Condition,disconnected,144
+duato_route_compute,42,Condition,shared or standalone,0
+duato_route_compute,43,Condition,connected,144
+duato_route_compute,43,Condition,disconnected,144
+duato_route_compute,43,Condition,shared or standalone,0
+duato_route_compute,44,Condition,connected,293
+duato_route_compute,44,Condition,disconnected,144
+duato_route_compute,44,Condition,shared or standalone,0
+duato_route_compute,45,Condition,connected,112
+duato_route_compute,45,Condition,disconnected,144
+duato_route_compute,45,Condition,shared or standalone,0
+duato_route_compute,46,Condition,connected,160
+duato_route_compute,46,Condition,disconnected,288
+duato_route_compute,46,Condition,shared or standalone,0
+duato_route_compute,49,Condition,connected,324
+duato_route_compute,49,Condition,disconnected,144
+duato_route_compute,49,Condition,shared or standalone,0
+duato_route_compute,50,Condition,connected,144
+duato_route_compute,50,Condition,disconnected,144
+duato_route_compute,50,Condition,shared or standalone,0
+duato_route_compute,51,Condition,connected,295
+duato_route_compute,51,Condition,disconnected,144
+duato_route_compute,51,Condition,shared or standalone,0
+duato_route_compute,52,Condition,connected,238
+duato_route_compute,52,Condition,disconnected,144
+duato_route_compute,52,Condition,shared or standalone,0
+duato_router_top,91,Expression,shared or standalone,0
+duato_sw_alloc,23,Expression,shared or standalone,3258
+duato_vc_alloc,47,Expression,shared or standalone,161
+duato_vc_alloc,49,Expression,shared or standalone,463
+duato_vc_alloc,57,Condition,shared or standalone,0
+duato_vc_alloc,80,Expression,shared or standalone,0
+duato_vc_fifo,65,Expression,connected,16
+duato_vc_fifo,65,Expression,shared or standalone,0
+duato_vc_fifo,66,Expression,connected,0
+duato_vc_fifo,66,Expression,disconnected,432
+duato_vc_fifo,66,Expression,shared or standalone,0
+duato_vc_fifo,70,Expression,connected,0
+duato_vc_fifo,70,Expression,disconnected,144
+duato_vc_fifo,70,Expression,shared or standalone,0
+duato_vc_fifo,85,Condition,connected,0
+duato_vc_fifo,85,Condition,disconnected,144
+duato_vc_fifo,85,Condition,shared or standalone,0
+duato_vc_fifo,86,Condition,connected,0
+duato_vc_fifo,86,Condition,disconnected,144
+duato_vc_fifo,86,Condition,shared or standalone,0
+duato_vc_lane,69,Expression,connected,167
+duato_vc_lane,69,Expression,disconnected,288
+duato_vc_lane,72,Expression,connected,167
+duato_vc_lane,72,Expression,disconnected,288
+duato_vc_lane,74,Expression,connected,0
+duato_vc_lane,74,Expression,disconnected,576
+duato_vc_lane,102,Condition,connected,1312
+duato_vc_lane,102,Condition,disconnected,288
+duato_vc_lane,131,Expression,connected,0
+duato_vc_lane,131,Expression,disconnected,144
+duato_vc_lane,137,Expression,connected,0
+duato_vc_lane,137,Expression,disconnected,576

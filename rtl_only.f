@@ -1,0 +1,13 @@
+rtl/duato_pkg.sv
+rtl/duato_credit_mgr.sv
+rtl/duato_credit_return.sv
+rtl/duato_crossbar.sv
+rtl/duato_mesh_top.sv
+rtl/duato_output_stage.sv
+rtl/duato_route_compute.sv
+rtl/duato_router_top.sv
+rtl/duato_rr_arb.sv
+rtl/duato_sw_alloc.sv
+rtl/duato_vc_alloc.sv
+rtl/duato_vc_fifo.sv
+rtl/duato_vc_lane.sv

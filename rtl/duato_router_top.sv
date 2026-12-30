@@ -25,8 +25,8 @@ module duato_router_top
   parameter int NX = 2**X_WIDTH,
   parameter int NY = 2**Y_WIDTH,
   parameter logic [NUM_PORTS-1:0] PORT_ENABLE = '1,
-  parameter bit COMPLETE_MATCH = 1'b1,
-  parameter int MAX_VA_GRANTS = NUM_PORTS*NUM_VCS
+  parameter bit COMPLETE_MATCH = 1'b0,
+  parameter int MAX_VA_GRANTS = 1
 ) (
   input  logic                            clk,
   input  logic                            rst_n,
