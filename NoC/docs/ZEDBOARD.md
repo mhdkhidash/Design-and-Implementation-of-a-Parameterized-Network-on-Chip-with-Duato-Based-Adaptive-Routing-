@@ -1,5 +1,5 @@
 # Group 5 • ZedBoard NoC self-test
-The standalone programmable logic self-test uses the optimized mesh and a 50 MHz generated clock. The earlier out-of-context implementation used a different test wrapper.
+The standalone programmable logic self-test uses the optimized mesh and a 50 MHz generated clock. The earlier out-of-context implementation used a different test wrapper. The final board-wrapper build completed on December 30, 2026 with 73.93% LUT utilization, WNS +3.193 ns and WHS +0.031 ns. See [implementation results](../reports/RESULTS.md#final-zedboard-implementation).
 
 ## Build with Vivado
 1. Confirm the physical board is a Digilent/Avnet ZedBoard with xc7z020clg484-1. Other boards using the same chip may have different wiring. This is a standalone PL test. No DDR, CPU software or PS clocks are used.
@@ -13,7 +13,7 @@ The standalone programmable logic self-test uses the optimized mesh and a 50 MHz
        vivado -mode batch -source build.tcl
 
 3. Build inputs are rtl_only.f, demo.sv, fpga/zed_noc.sv and fpga/zedboard.xdc. The script selects top zed_noc and defines ZEDBOARD=1. It does not import sim, verification, testbenches or old timing constraints. Do not add a 20 ns constraint to Y9. It is the physical 100 MHz clock. An MMCM produces the internal 50 MHz clock and the three-stage synchronizer qualifies clock lock. Only the four asynchronous visual indicators are excluded from external output timing.
-4. Each run creates build_<timestamp>. Check clocks.rpt for 10 ns input and 20 ns internal periods. Inspect check_timing.rpt for missing constraints, timing.rpt for setup, hold and pulse widths, route.rpt for completed routing, drc.rpt and methodology.rpt for issues. No DRC severity is downgraded. The earlier standalone build reported ZPS7-1 for missing PS7. Review any recurrence with your lab before programming. This build is for PL testing only. It does not initialize the Zynq PS.
+4. Each run creates build_<timestamp>. Check clocks.rpt for 10 ns input and 20 ns internal periods. Inspect check_timing.rpt for missing constraints, timing.rpt for setup, hold and pulse widths, route.rpt for completed routing, drc.rpt and methodology.rpt for issues. No DRC severity is downgraded. The final routed design reported one ZPS7-1 warning for missing PS7 and no DRC errors. Review this warning with your lab before programming. This build is for PL testing only. It does not initialize the Zynq PS.
 5. Read routed LUT, flip-flop, slice, DSP, memory and clock counts in utilization.rpt. hierarchy.rpt splits the self-test from the mesh. Use slacks.txt and timing.rpt from this same run. Power is an estimate. Missing generated clock or negative setup/hold slack stops the script before bitstream generation. Verify a successful write_bitstream and address errors or unresolved critical warnings before using zed_noc.bit.
 
 ## Demonstrate over JTAG
@@ -41,6 +41,6 @@ Reproduce the demo check using Verilator on Linux
     verilator --binary --timing --assert -Wno-fatal -Wno-TIMESCALEMOD -f rtl_only.f demo.sv sim/tb_scoreboard.sv --top-module tb_scoreboard
     ./obj_dir/Vtb_scoreboard
 
-The local simulation drives demo directly with an ideal clock. The wrapper was elaborated with clock primitive interface stubs. Vendor clock behavior, Vivado implementation, physical LED behavior and the Questa regression require the actual tools or board. No programmed device, bitstream or new utilization numbers are claimed.
+The local simulation drives demo directly with an ideal clock. The wrapper was elaborated with clock primitive interface stubs. The final Vivado implementation and bitstream generation succeeded; the current physical LED behavior and on-board operation still require validation with the correct hardware.
 
 Pin reference https://github.com/Digilent/digilent-xdc/blob/master/Zedboard-Master.xdc

@@ -19,9 +19,10 @@ This Group 5 design extends the virtual-channel router from C-DAC's [earlier Tra
 | Functional coverage | **100%** of the 1,780 defined bins across two covergroups |
 | Single-flit traffic | All 248 connected directional link and VC combinations |
 | Standalone scoreboard | 4,800 flits delivered, 24,000 field checks passed |
-| Earlier 4 × 5 out-of-context FPGA build | 50 MHz, +2.401 ns setup slack, +0.027 ns hold slack |
+| Final ZedBoard implementation | **50 MHz**, 39,330 LUTs (73.93%), WNS +3.193 ns, WHS +0.031 ns |
+| FPGA bitstream | **Generated successfully**; physical ZedBoard test pending |
 
-Final coverage figures are from the December 30, 2026 run. Earlier results used different RTL and verification configurations; the optimized baseline and subsequent verification iterations are distinguished in the results report. The regression command below regenerates the QuestaSim reports. The coverage figures are not a formal proof of correctness. The current board wrapper still requires a full Vivado build and physical ZedBoard validation. See [test scope and results](NoC/reports/RESULTS.md).
+Final coverage figures are from the December 30, 2026 run. Earlier results used different RTL and verification configurations; the optimized baseline and subsequent verification iterations are distinguished in the results report. The regression command below regenerates the QuestaSim reports. The coverage figures are not a formal proof of correctness. The final Vivado 2026.1 ZedBoard build passed synthesis, placement, routing and all user-specified timing constraints. The bitstream was generated; physical board validation remains pending. One non-blocking ZPS7-1 warning requires lab review before programming. See [test scope and results](NoC/reports/RESULTS.md).
 
 ## Router architecture
 

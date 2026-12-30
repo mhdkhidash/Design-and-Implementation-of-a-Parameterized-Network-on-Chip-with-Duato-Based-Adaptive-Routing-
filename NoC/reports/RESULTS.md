@@ -33,6 +33,40 @@ Iteration 3's detailed FSM analysis found all 2,624 connected state bins and 3,9
 
 These portable simulations exclude covergroups. The covergroup-enabled design elaborated with slang using --allow-use-before-declare for pre-existing FIFO declaration ordering.
 
+## Final ZedBoard implementation
+
+The December 30, 2026 build of `zed_noc` in Vivado 2026.1 targeted **XC7Z020-CLG484-1**. Synthesis, placement, routing and bitstream generation completed successfully. The 100 MHz external board clock produces a 50 MHz internal mesh clock (20 ns period).
+
+### Routed resource utilization
+
+| Resource | Used | Available | Utilization |
+|---|---:|---:|---:|
+| Slice LUTs | 39,330 | 53,200 | 73.93% |
+| Slice registers (flip-flops) | 14,763 | 106,400 | 13.88% |
+| Slices | 10,836 | 13,300 | 81.47% |
+| Distributed RAM LUTs | 6,936 | 17,400 | 39.86% |
+| Block RAM tiles | 0 | 140 | 0% |
+| DSPs | 0 | 220 | 0% |
+| MMCM | 1 | 4 | 25% |
+| BUFGs | 2 | 32 | 6.25% |
+
+The distributed RAM LUTs are included in total slice LUTs. There are 13,870 unused LUTs.
+
+### Post-route static timing analysis
+
+| Metric | Result |
+|---|---:|
+| Worst negative setup slack (WNS) | +3.193 ns |
+| Total negative setup slack (TNS) | 0.000 ns |
+| Worst hold slack (WHS) | +0.031 ns |
+| Total hold slack (THS) | 0.000 ns |
+| Worst pulse width slack (WPWS) | +3.000 ns |
+| Setup / hold failing endpoints | 0 / 0 (86,313 endpoints analyzed for each) |
+| Unconstrained internal endpoints | 0 |
+| Unrouted / partly routed nets | 0 / 0 |
+
+All user-specified timing constraints are met. The four LED outputs are intentionally false-pathed because they are asynchronous visual indicators. DRC found no errors and one ZPS7-1 warning (PS7 block required for correct default configuration). The implementation is PL-only; review this warning with the lab before physical programming. Bitstream generation completed successfully as `zed_noc.bit`. Physical hardware testing has not yet been performed.
+
 ## Historical Vivado results
 
 Earlier out-of-context self-test builds for XC7Z020-CLG484-1 targeted 50 MHz.
@@ -43,4 +77,4 @@ Earlier out-of-context self-test builds for XC7Z020-CLG484-1 targeted 50 MHz.
 | 4 × 4 | 30,574 | 11,588 | +3.639 ns | +0.027 ns |
 | 4 × 5 | 39,405 | 14,778 | +2.401 ns | +0.027 ns |
 
-The 4 × 5 build used 74.07% of LUTs and 79.55% of slices. These results predate the board wrapper. Hardware timing, utilization and physical operation of the current ZedBoard build require separate validation.
+The 4 × 5 build used 74.07% of LUTs and 79.55% of slices. These results predate the board wrapper. The final board-wrapper build is documented above. Physical operation remains to be validated.
