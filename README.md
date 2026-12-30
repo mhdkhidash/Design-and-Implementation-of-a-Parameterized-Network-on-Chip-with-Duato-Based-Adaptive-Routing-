@@ -16,7 +16,7 @@ This Group 5 design extends the virtual-channel router from C-DAC's [earlier Tra
 | Standalone scoreboard | 4,800 flits delivered, 24,000 field checks passed |
 | Earlier 4 × 5 out-of-context FPGA build | 50 MHz, +2.401 ns setup slack, +0.027 ns hold slack |
 
-The coverage figures are reported from the December 30, 2026 run; the full regression command below regenerates the QuestaSim reports. They are not a formal proof of correctness. The current board wrapper still requires a full Vivado build and physical ZedBoard validation. See [test scope and results](reports/RESULTS.md).
+The coverage figures are reported from the December 30, 2026 run; the full regression command below regenerates the QuestaSim reports. They are not a formal proof of correctness. The current board wrapper still requires a full Vivado build and physical ZedBoard validation. See [test scope and results](NoC/reports/RESULTS.md).
 
 ## Router architecture
 
@@ -40,38 +40,41 @@ VC1–VC3 use minimal adaptive directions. The allocator ranks free adaptive VCs
 
 ## Verification scope
 
-The [coverage review](reports/LINE_REVIEW.md) links observed line misses to the new single-flit, diagonal and grid tests. Standard runs create Iteration6_Reports.zip with detailed and summary reports.
+The [coverage review](NoC/reports/LINE_REVIEW.md) links observed line misses to the new single-flit, diagonal and grid tests. Standard runs create Iteration6_Reports.zip with detailed and summary reports.
 
 ## Run the standard regression
 
-Open Windows PowerShell in this directory with QuestaSim on PATH.
+Extract or clone to a short path on Windows. Open PowerShell at the repository root with QuestaSim on PATH, then enter the project folder:
 
 ```powershell
+cd NoC
 powershell -NoProfile -ExecutionPolicy Bypass -File .\run_closure.ps1
 ```
 
-The script uses five mesh seeds and writes reports under `iteration6_standard_<timestamp>`. For a quick smoke run append `-Runs 1`. The full comparison uses all five seeds. See [verification guide](VERIFICATION.md) for the test architecture and [measured results](reports/RESULTS.md) for the regression history.
+The script uses five mesh seeds and writes reports under `NoC/iteration6_standard_<timestamp>`. For a quick smoke run append `-Runs 1`. The full comparison uses all five seeds. See [verification guide](NoC/VERIFICATION.md) for the test architecture and [measured results](NoC/reports/RESULTS.md) for the regression history.
 
 ## Build the ZedBoard demo
 
-In a fresh Vivado Tcl session, change to this directory and run `source build.tcl`. The script targets xc7z020clg484-1. Follow [board instructions](docs/ZEDBOARD.md) to check timing, resource use and pin assignments before programming. The hardware design does not import simulation sources.
+In a fresh Vivado Tcl session, change into `NoC/` and run `source build.tcl`. The script targets xc7z020clg484-1. Follow [board instructions](NoC/docs/ZEDBOARD.md) to check timing, resource use and pin assignments before programming. The hardware design does not import simulation sources.
 
-## Source map
+## Project structure
 
-| Path | Purpose |
+All design, verification and FPGA sources are in the [NoC project folder](NoC/).
+
+| Path within NoC | Purpose |
 |---|---|
-| rtl/ | 13 optimized package and design files |
-| sim/ | Individual checks, updated unit test, smoke and demo scoreboards |
-| verification/ | Base mesh and escape allocator coverage tests |
-| closure/ | Extended mesh tests, shared driver and Python report analyzer |
-| reports/ | Coverage analysis, measured results and portable simulation evidence |
-| docs/ | ZedBoard build and programming guide |
-| fpga/ | Board top and constraints |
-| demo.sv | Synthesizable packet generator and checker |
-| rtl_only.f | Ordered design source list |
-| run_closure.ps1 | Standard and optional robustness regressions |
-| run_questa.ps1 | Shorter base suite with optional demo scoreboard |
-| build.tcl | Vivado implementation and reports |
+| [rtl/](NoC/rtl/) | 13 optimized package and design files |
+| [sim/](NoC/sim/) | Individual checks, updated unit test, smoke and demo scoreboards |
+| [verification/](NoC/verification/) | Base mesh and escape allocator coverage tests |
+| [closure/](NoC/closure/) | Extended mesh tests, shared driver and Python report analyzer |
+| [reports/](NoC/reports/) | Coverage analysis, measured results and portable simulation evidence |
+| [docs/](NoC/docs/) | ZedBoard build and programming guide |
+| [fpga/](NoC/fpga/) | Board top and constraints |
+| [demo.sv](NoC/demo.sv) | Synthesizable packet generator and checker |
+| [rtl_only.f](NoC/rtl_only.f) | Ordered design source list |
+| [run_closure.ps1](NoC/run_closure.ps1) | Standard and optional robustness regressions |
+| [run_questa.ps1](NoC/run_questa.ps1) | Shorter base suite with optional demo scoreboard |
+| [build.tcl](NoC/build.tcl) | Vivado implementation and reports |
 
 Use the supplied source lists. Compiling every SystemVerilog file recursively would compile multiple versions of the same testbench.
 

@@ -41,7 +41,7 @@ Run `python closure/analyze.py path/to/rtl.txt` to produce per-metric and connec
 
 ## Reproduce the portable tests
 
-Use Verilator with timing support from the repository root. PORTABLE omits SystemVerilog covergroups. Leave it undefined for Questa.
+Use Verilator with timing support from the `NoC/` project directory. PORTABLE omits SystemVerilog covergroups. Leave it undefined for Questa.
 
 ```bash
 mkdir -p obj_dir
