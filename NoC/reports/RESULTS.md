@@ -4,11 +4,16 @@
 
 | Run | RTL coverage by instance | Functional covergroups |
 |---|---:|---:|
+| Initial Duato RTL (earlier verification suite) | 42.60% | 100% (earlier plan) |
+| Optimized RTL baseline | 45.42% | Not measured by current covergroups |
+| Iteration 1 | 52.65% | 100% |
 | Iteration 2 | 73.84% | 100% |
 | Iteration 3 | 76.23% | 100% |
 | Iteration 4 | 76.53% | 100% |
 | Iteration 5 | 76.95% | 100% |
 | **Iteration 6** | **77.11%** | **100%** |
+
+The earlier Duato RTL report recorded 42.60%, before the allocator optimization and expanded verification. The first optimized RTL coverage report measured 45.42%, and the Iteration 1 report measured 52.65%. Coverage increased to 77.11% during the optimized verification series (+31.69 percentage points from 45.42%). The older initial design and final suite differ in RTL and test scope, so their two scores are historical milestones rather than a controlled comparison.
 
 The December 30, 2026 QuestaSim 2021.1 standard run merged nine UCDBs from five testbench tops, including mesh seeds 5020 through 5024. The console reported 2,687 instance entries and an increase of 0.16 percentage points from Iteration 5. The 80% target remains 2.89 points away. The reported score includes disconnected input lanes.
 
