@@ -2,6 +2,8 @@
 
 **Group 5 · PGCP-VLSI · C-DAC Hyderabad**
 
+<img width="2064" height="512" alt="C-DAC PGCP VLSI Project Group 5" src="https://github.com/user-attachments/assets/3c4f401e-2259-4f24-b2ae-f89bedbcd879" />
+
 A SystemVerilog mesh of credit-controlled routers. The verification and hardware demo use a 4 × 5 mesh of 20 routers. Each input has four virtual channels with four flit slots per channel. The optimized router registers one VC request per cycle. Independently reserved packets can traverse different outputs in parallel.
 
 This Group 5 design extends the virtual-channel router from C-DAC's [earlier Track B NoC project](https://github.com/cdacvlsiprojects/feb2026/tree/main/Design-and-Implementation-of-Parameterized-Network-On-Chip-Router). The current implementation and verification results below are specific to the optimized Duato-based variant.
