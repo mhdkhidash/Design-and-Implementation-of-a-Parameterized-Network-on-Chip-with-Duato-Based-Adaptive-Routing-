@@ -27,6 +27,10 @@ The FIFO, routing, VC allocator, crossbar and VC lane tests adapt earlier projec
 
 ## Validation
 
+**QuestaSim 2021.1, Windows, 31 December 2026** — All 11 testbenches listed above passed with zero errors. The VC lane test passed all 17 cycle checks and recorded **100.00% functional coverage** for its own covergroup.
+
+Each simulation issued one `vsim-8634` warning because the RTL was compiled without code coverage instrumentation. This run measured no new RTL code coverage. The [Iteration 6 regression](../../VERIFICATION.md) remains the source for the 77.11% RTL coverage result.
+
 All 11 testbenches passed in Verilator with timing and assertions enabled. The portable build skips the VC lane covergroup and retains its cycle checks. QuestaSim runs the additional covergroup by default. These standalone results do not change the Iteration 6 merged coverage figures.
 
 To repeat a portable test from the NoC directory, replace the test name as needed.
