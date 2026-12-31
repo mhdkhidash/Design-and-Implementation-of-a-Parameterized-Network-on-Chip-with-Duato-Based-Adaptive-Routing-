@@ -1,0 +1,152 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
+| Date         : Thu Dec 31 10:09:03 2026
+| Host         : [redacted]
+| Command      : report_utilization -hierarchical -file build_1798691180/hierarchy.rpt
+| Design       : zed_noc
+| Device       : xc7z020clg484-1
+| Speed File   : -1
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++--------------------------------------+--------------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+|               Instance               |                Module                | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | DSP Blocks |
++--------------------------------------+--------------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+| zed_noc                              |                                (top) |      39314 |      32378 |    6936 |    0 | 14715 |      0 |      0 |          0 |
+|   (zed_noc)                          |                                (top) |          1 |          1 |       0 |    0 |     3 |      0 |      0 |          0 |
+|   selftest                           |                                 demo |      39313 |      32377 |    6936 |    0 | 14712 |      0 |      0 |          0 |
+|     (selftest)                       |                                 demo |         68 |         68 |       0 |    0 |   186 |      0 |      0 |          0 |
+|     mesh                             |                       duato_mesh_top |      39246 |      32310 |    6936 |    0 | 14526 |      0 |      0 |          0 |
+|       g_row[0].g_col[0].u_router     |                     duato_router_top |       1290 |       1050 |     240 |    0 |   550 |      0 |      0 |          0 |
+|         (g_row[0].g_col[0].u_router) |                     duato_router_top |        266 |        266 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         |                     duato_credit_mgr |        211 |        211 |       0 |    0 |    36 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_856 |         23 |         23 |       0 |    0 |   117 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_857 |         96 |         96 |       0 |    0 |    35 |      0 |      0 |          0 |
+|         u_va                         |                       duato_vc_alloc |        155 |        155 |       0 |    0 |    58 |      0 |      0 |          0 |
+|       g_row[0].g_col[1].u_router     |     duato_router_top__parameterized0 |       1907 |       1579 |     328 |    0 |   713 |      0 |      0 |          0 |
+|         (g_row[0].g_col[1].u_router) |     duato_router_top__parameterized0 |        460 |        460 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         | duato_credit_mgr__parameterized0_811 |        275 |        275 |       0 |    0 |    48 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_813 |         27 |         27 |       0 |    0 |   156 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_814 |        211 |        211 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |   duato_vc_alloc__parameterized0_815 |        148 |        148 |       0 |    0 |    64 |      0 |      0 |          0 |
+|       g_row[0].g_col[2].u_router     |     duato_router_top__parameterized1 |       1942 |       1598 |     344 |    0 |   713 |      0 |      0 |          0 |
+|         (g_row[0].g_col[2].u_router) |     duato_router_top__parameterized1 |        462 |        462 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         |     duato_credit_mgr__parameterized0 |        287 |        287 |       0 |    0 |    48 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_770 |         27 |         27 |       0 |    0 |   156 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_771 |        211 |        211 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |       duato_vc_alloc__parameterized0 |        148 |        148 |       0 |    0 |    64 |      0 |      0 |          0 |
+|       g_row[0].g_col[3].u_router     |     duato_router_top__parameterized2 |       1310 |       1070 |     240 |    0 |   562 |      0 |      0 |          0 |
+|         (g_row[0].g_col[3].u_router) |     duato_router_top__parameterized2 |        229 |        229 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         |     duato_credit_mgr__parameterized1 |        241 |        241 |       0 |    0 |    36 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_728 |         24 |         24 |       0 |    0 |   117 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_729 |        109 |        109 |       0 |    0 |    35 |      0 |      0 |          0 |
+|         u_va                         |       duato_vc_alloc__parameterized1 |        134 |        134 |       0 |    0 |    58 |      0 |      0 |          0 |
+|       g_row[1].g_col[0].u_router     |     duato_router_top__parameterized3 |       1956 |       1612 |     344 |    0 |   713 |      0 |      0 |          0 |
+|         (g_row[1].g_col[0].u_router) |     duato_router_top__parameterized3 |        461 |        461 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         | duato_credit_mgr__parameterized2_683 |        249 |        249 |       0 |    0 |    48 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_685 |         27 |         27 |       0 |    0 |   156 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_686 |        206 |        206 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |   duato_vc_alloc__parameterized2_687 |        148 |        148 |       0 |    0 |    64 |      0 |      0 |          0 |
+|       g_row[1].g_col[1].u_router     |     duato_router_top__parameterized4 |       2351 |       1919 |     432 |    0 |   830 |      0 |      0 |          0 |
+|         (g_row[1].g_col[1].u_router) |     duato_router_top__parameterized4 |        634 |        634 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         | duato_credit_mgr__parameterized3_639 |        348 |        348 |       0 |    0 |    60 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_641 |         15 |         15 |       0 |    0 |   195 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_642 |        199 |        199 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |   duato_vc_alloc__parameterized3_643 |        169 |        169 |       0 |    0 |    70 |      0 |      0 |          0 |
+|       g_row[1].g_col[2].u_router     |     duato_router_top__parameterized5 |       2394 |       1970 |     424 |    0 |   850 |      0 |      0 |          0 |
+|         (g_row[1].g_col[2].u_router) |     duato_router_top__parameterized5 |        639 |        639 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         | duato_credit_mgr__parameterized3_595 |        348 |        348 |       0 |    0 |    60 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_597 |         16 |         16 |       0 |    0 |   195 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_598 |        207 |        207 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |   duato_vc_alloc__parameterized3_599 |        171 |        171 |       0 |    0 |    70 |      0 |      0 |          0 |
+|       g_row[1].g_col[3].u_router     |     duato_router_top__parameterized6 |       1966 |       1638 |     328 |    0 |   713 |      0 |      0 |          0 |
+|         (g_row[1].g_col[3].u_router) |     duato_router_top__parameterized6 |        462 |        462 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         | duato_credit_mgr__parameterized4_551 |        287 |        287 |       0 |    0 |    48 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_553 |         27 |         27 |       0 |    0 |   156 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_554 |        211 |        211 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |   duato_vc_alloc__parameterized4_555 |        145 |        145 |       0 |    0 |    64 |      0 |      0 |          0 |
+|       g_row[2].g_col[0].u_router     |     duato_router_top__parameterized7 |       1964 |       1620 |     344 |    0 |   713 |      0 |      0 |          0 |
+|         (g_row[2].g_col[0].u_router) |     duato_router_top__parameterized7 |        469 |        469 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         | duato_credit_mgr__parameterized2_507 |        249 |        249 |       0 |    0 |    48 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_509 |         28 |         28 |       0 |    0 |   156 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_510 |        214 |        214 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |   duato_vc_alloc__parameterized2_511 |        148 |        148 |       0 |    0 |    64 |      0 |      0 |          0 |
+|       g_row[2].g_col[1].u_router     |     duato_router_top__parameterized8 |       2369 |       1937 |     432 |    0 |   850 |      0 |      0 |          0 |
+|         (g_row[2].g_col[1].u_router) |     duato_router_top__parameterized8 |        633 |        633 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         | duato_credit_mgr__parameterized3_463 |        348 |        348 |       0 |    0 |    60 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_465 |         15 |         15 |       0 |    0 |   195 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_466 |        198 |        198 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |   duato_vc_alloc__parameterized3_467 |        171 |        171 |       0 |    0 |    70 |      0 |      0 |          0 |
+|       g_row[2].g_col[2].u_router     |     duato_router_top__parameterized9 |       2375 |       1943 |     432 |    0 |   850 |      0 |      0 |          0 |
+|         (g_row[2].g_col[2].u_router) |     duato_router_top__parameterized9 |        647 |        647 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         | duato_credit_mgr__parameterized3_419 |        348 |        348 |       0 |    0 |    60 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_421 |         15 |         15 |       0 |    0 |   195 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_422 |        191 |        191 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |   duato_vc_alloc__parameterized3_423 |        170 |        170 |       0 |    0 |    70 |      0 |      0 |          0 |
+|       g_row[2].g_col[3].u_router     |    duato_router_top__parameterized10 |       1993 |       1649 |     344 |    0 |   713 |      0 |      0 |          0 |
+|         (g_row[2].g_col[3].u_router) |    duato_router_top__parameterized10 |        467 |        467 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         | duato_credit_mgr__parameterized4_375 |        287 |        287 |       0 |    0 |    48 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_377 |         32 |         32 |       0 |    0 |   156 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_378 |        211 |        211 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |   duato_vc_alloc__parameterized4_379 |        145 |        145 |       0 |    0 |    64 |      0 |      0 |          0 |
+|       g_row[3].g_col[0].u_router     |    duato_router_top__parameterized11 |       1950 |       1614 |     336 |    0 |   713 |      0 |      0 |          0 |
+|         (g_row[3].g_col[0].u_router) |    duato_router_top__parameterized11 |        461 |        461 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         |     duato_credit_mgr__parameterized2 |        249 |        249 |       0 |    0 |    48 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_334 |         30 |         30 |       0 |    0 |   156 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_335 |        206 |        206 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |       duato_vc_alloc__parameterized2 |        148 |        148 |       0 |    0 |    64 |      0 |      0 |          0 |
+|       g_row[3].g_col[1].u_router     |    duato_router_top__parameterized12 |       2350 |       1918 |     432 |    0 |   830 |      0 |      0 |          0 |
+|         (g_row[3].g_col[1].u_router) |    duato_router_top__parameterized12 |        633 |        633 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         | duato_credit_mgr__parameterized3_289 |        348 |        348 |       0 |    0 |    60 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_291 |         16 |         16 |       0 |    0 |   195 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_292 |        199 |        199 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |   duato_vc_alloc__parameterized3_293 |        169 |        169 |       0 |    0 |    70 |      0 |      0 |          0 |
+|       g_row[3].g_col[2].u_router     |    duato_router_top__parameterized13 |       2372 |       1940 |     432 |    0 |   850 |      0 |      0 |          0 |
+|         (g_row[3].g_col[2].u_router) |    duato_router_top__parameterized13 |        618 |        618 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         |     duato_credit_mgr__parameterized3 |        348 |        348 |       0 |    0 |    60 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_248 |         15 |         15 |       0 |    0 |   195 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_249 |        206 |        206 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |       duato_vc_alloc__parameterized3 |        171 |        171 |       0 |    0 |    70 |      0 |      0 |          0 |
+|       g_row[3].g_col[3].u_router     |    duato_router_top__parameterized14 |       1971 |       1643 |     328 |    0 |   713 |      0 |      0 |          0 |
+|         (g_row[3].g_col[3].u_router) |    duato_router_top__parameterized14 |        478 |        478 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         |     duato_credit_mgr__parameterized4 |        287 |        287 |       0 |    0 |    48 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_206 |         27 |         27 |       0 |    0 |   156 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_207 |        211 |        211 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |       duato_vc_alloc__parameterized4 |        145 |        145 |       0 |    0 |    64 |      0 |      0 |          0 |
+|       g_row[4].g_col[0].u_router     |    duato_router_top__parameterized15 |       1446 |       1206 |     240 |    0 |   604 |      0 |      0 |          0 |
+|         (g_row[4].g_col[0].u_router) |    duato_router_top__parameterized15 |        282 |        282 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         |     duato_credit_mgr__parameterized5 |        180 |        180 |       0 |    0 |    36 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_164 |         22 |         22 |       0 |    0 |   117 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_165 |        138 |        138 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |       duato_vc_alloc__parameterized5 |        126 |        126 |       0 |    0 |    58 |      0 |      0 |          0 |
+|       g_row[4].g_col[1].u_router     |    duato_router_top__parameterized16 |       1946 |       1602 |     344 |    0 |   713 |      0 |      0 |          0 |
+|         (g_row[4].g_col[1].u_router) |    duato_router_top__parameterized16 |        356 |        356 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         | duato_credit_mgr__parameterized6_119 |        292 |        292 |       0 |    0 |    48 |      0 |      0 |          0 |
+|         u_out                        |               duato_output_stage_121 |         28 |         28 |       0 |    0 |   156 |      0 |      0 |          0 |
+|         u_sa                         |                   duato_sw_alloc_122 |        347 |        347 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |   duato_vc_alloc__parameterized6_123 |        142 |        142 |       0 |    0 |    64 |      0 |      0 |          0 |
+|       g_row[4].g_col[2].u_router     |    duato_router_top__parameterized17 |       1975 |       1631 |     344 |    0 |   729 |      0 |      0 |          0 |
+|         (g_row[4].g_col[2].u_router) |    duato_router_top__parameterized17 |        358 |        358 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         |     duato_credit_mgr__parameterized6 |        292 |        292 |       0 |    0 |    48 |      0 |      0 |          0 |
+|         u_out                        |                duato_output_stage_78 |         26 |         26 |       0 |    0 |   156 |      0 |      0 |          0 |
+|         u_sa                         |                    duato_sw_alloc_79 |        347 |        347 |       0 |    0 |    45 |      0 |      0 |          0 |
+|         u_va                         |       duato_vc_alloc__parameterized6 |        143 |        143 |       0 |    0 |    64 |      0 |      0 |          0 |
+|       g_row[4].g_col[3].u_router     |    duato_router_top__parameterized18 |       1421 |       1173 |     248 |    0 |   604 |      0 |      0 |          0 |
+|         (g_row[4].g_col[3].u_router) |    duato_router_top__parameterized18 |        281 |        281 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         u_cm                         |     duato_credit_mgr__parameterized7 |        311 |        311 |       0 |    0 |    36 |      0 |      0 |          0 |
+|         u_out                        |                   duato_output_stage |         22 |         22 |       0 |    0 |   117 |      0 |      0 |          0 |
+|         u_va                         |       duato_vc_alloc__parameterized7 |        126 |        126 |       0 |    0 |    58 |      0 |      0 |          0 |
++--------------------------------------+--------------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

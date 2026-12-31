@@ -35,6 +35,10 @@ These portable simulations exclude covergroups. The covergroup-enabled design el
 
 ## Final ZedBoard implementation
 
+The latest verified physical-board run is the December 31, 2026 Vivado 2025.1 run documented below. The December 30 build is retained for comparison.
+
+### December 30 board-wrapper build (historical)
+
 The December 30, 2026 build of `zed_noc` in Vivado 2026.1 targeted **XC7Z020-CLG484-1**. Synthesis, placement, routing and bitstream generation completed successfully. The 100 MHz external board clock produces a 50 MHz internal mesh clock (20 ns period).
 
 ### Routed resource utilization
@@ -65,7 +69,40 @@ The distributed RAM LUTs are included in total slice LUTs. There are 13,870 unus
 | Unconstrained internal endpoints | 0 |
 | Unrouted / partly routed nets | 0 / 0 |
 
-All user-specified timing constraints are met. The four LED outputs are intentionally false-pathed because they are asynchronous visual indicators. DRC found no errors and one ZPS7-1 warning (PS7 block required for correct default configuration). The implementation is PL-only; review this warning with the lab before physical programming. Bitstream generation completed successfully as `zed_noc.bit`. Physical hardware testing has not yet been performed.
+All user-specified timing constraints are met. The four LED outputs are intentionally false-pathed because they are asynchronous visual indicators. DRC found no errors and one ZPS7-1 warning (PS7 block required for correct default configuration). The implementation is PL-only; review this warning with the lab before physical programming. Bitstream generation completed successfully as `zed_noc.bit`. Physical hardware testing of this December 30 bitstream was not recorded. The December 31 run was subsequently validated on the board.
+
+### December 31 board-wrapper build and physical validation
+
+Target: XC7Z020-CLG484-1, Vivado 2025.1, top `zed_noc`; external clock 100 MHz, generated mesh clock 50 MHz.
+
+| Resource | Used | Available | Utilization |
+|---|---:|---:|---:|
+| Slice LUTs | 39,314 | 53,200 | 73.90% |
+| Flip-flops | 14,715 | 106,400 | 13.83% |
+| Slices | 10,568 | 13,300 | 79.46% |
+| Distributed RAM LUTs (included in LUT total) | 6,936 | 17,400 | 39.86% |
+| Block RAM tiles | 0 | 140 | 0% |
+| DSPs | 0 | 220 | 0% |
+| MMCM | 1 | 4 | 25% |
+| BUFGs | 2 | 32 | 6.25% |
+
+| Post-route timing or routing metric | Result |
+|---|---:|
+| WNS | +3.577 ns |
+| TNS | 0.000 ns |
+| WHS | +0.024 ns |
+| THS | 0.000 ns |
+| WPWS | +3.000 ns |
+| Setup / hold failing endpoints | 0 / 0 (86,169 analyzed for each) |
+| Unconstrained internal endpoints | 0 |
+| Fully routed nets | 53,042 / 53,042 |
+| Routing errors | 0 |
+
+The worst setup path is a credit-manager register to a local VC2 FIFO write-enable in router row 1, column 1: 15.738 ns data path delay (2.596 ns logic, 13.142 ns routing), with 13 logic levels. All specified timing constraints were met at 50 MHz; 100 MHz operation of the mesh is not claimed. The positive 24 ps hold margin is small. DRC reported one ZPS7-1 warning; methodology reported ULMTCS-1 (1,279 control sets, above the 7.5% guideline). Estimated on-chip power: 0.342 W (0.233 W dynamic, 0.109 W static), medium confidence, no simulation activity file.
+
+The bitstream was successfully programmed via USB-JTAG. Startup status HIGH and the observed outputs LD0=ON, LD1=OFF, LD2=blinking, LD3=ON establish the RTL-defined on-board PASS indication. The synthesizable self-test executes 80 rounds × 20 endpoints × 3 flits = 4,800 full-word comparisons on 1,600 source–destination–injection-VC combinations (including local deliveries), checks injection credit accounting and waits for round completion. The separate simulation scoreboard's 24,000 field checks are not an on-board counter. This finite workload does not prove deadlock freedom or exhaustive internal routing-path coverage.
+
+[December 31 raw reports and hardware validation notes](zedboard_2026-12-31/README.md)
 
 ## Historical Vivado results
 
@@ -77,4 +114,4 @@ Earlier out-of-context self-test builds for XC7Z020-CLG484-1 targeted 50 MHz.
 | 4 × 4 | 30,574 | 11,588 | +3.639 ns | +0.027 ns |
 | 4 × 5 | 39,405 | 14,778 | +2.401 ns | +0.027 ns |
 
-The 4 × 5 build used 74.07% of LUTs and 79.55% of slices. These results predate the board wrapper. The final board-wrapper build is documented above. Physical operation remains to be validated.
+The 4 × 5 build used 74.07% of LUTs and 79.55% of slices. These results predate the board wrapper. The board-wrapper builds and December 31 physical validation are documented above.

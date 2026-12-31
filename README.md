@@ -19,10 +19,12 @@ This Group 5 design extends the virtual-channel router from C-DAC's [earlier Tra
 | Functional coverage | **100%** of the 1,780 defined bins across two covergroups |
 | Single-flit traffic | All 248 connected directional link and VC combinations |
 | Standalone scoreboard | 4,800 flits delivered, 24,000 field checks passed |
-| Final ZedBoard implementation | **50 MHz**, 39,330 LUTs (73.93%), WNS +3.193 ns, WHS +0.031 ns |
-| FPGA bitstream | **Generated successfully**; physical ZedBoard test pending |
+| ZedBoard implementation (December 31, 2026) | **50 MHz**, 39,314 LUTs (73.90%), WNS +3.577 ns, WHS +0.024 ns |
+| FPGA bitstream and deployment | **Generated and programmed successfully** on a physical ZedBoard |
+| On-board self-test | **PASS — 4,800 flits, 1,600 source–destination–injection-VC combinations**, no failure indicated |
+| Estimated on-chip power | 342 mW (medium confidence; not a board measurement) |
 
-Final coverage figures are from the December 30, 2026 run. Earlier results used different RTL and verification configurations; the optimized baseline and subsequent verification iterations are distinguished in the results report. The regression command below regenerates the QuestaSim reports. The coverage figures are not a formal proof of correctness. The final Vivado 2026.1 ZedBoard build passed synthesis, placement, routing and all user-specified timing constraints. The bitstream was generated; physical board validation remains pending. One non-blocking ZPS7-1 warning requires lab review before programming. See [test scope and results](NoC/reports/RESULTS.md).
+Final coverage figures are from the December 30, 2026 run. Earlier results used different RTL and verification configurations; the optimized baseline and subsequent verification iterations are distinguished in the results report. The regression command below regenerates the QuestaSim reports. The coverage figures are not a formal proof of correctness. The December 31, 2026 Vivado 2025.1 ZedBoard run passed synthesis, placement, routing and all user-specified timing constraints. The bitstream was programmed over JTAG and the physical board's self-test indicated PASS (LD0 on, LD1 off, LD2 blinking, LD3 on). The PL-only build retains a ZPS7-1 warning and a control-set utilization advisory. See [hardware validation evidence](NoC/reports/zedboard_2026-12-31/README.md). ILA/VIO instrumentation is not part of this validated build. See [test scope and results](NoC/reports/RESULTS.md).
 
 ## Router architecture
 
