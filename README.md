@@ -74,6 +74,8 @@ Use the ordered [`rtl_only.f`](NoC/rtl_only.f) source list when compiling. Do no
 
 ## Verification scope
 
+[Run individual block tests](NoC/verification/unit/README.md) for ten router blocks and one single-router integration test. Each test can run independently of the mesh regression.
+
 The [coverage review](NoC/reports/LINE_REVIEW.md) links observed line misses to the new single-flit, diagonal and grid tests. Standard runs create Iteration6_Reports.zip with detailed and summary reports.
 
 ## Run the standard regression
