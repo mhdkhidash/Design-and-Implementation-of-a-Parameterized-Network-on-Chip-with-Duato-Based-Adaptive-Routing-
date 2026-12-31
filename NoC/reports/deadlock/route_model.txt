@@ -1,0 +1,1 @@
+PASS route model: 400 ordered pairs including local, 1524 minimal paths, 62 directional VC0 links, 438 ordered dependency pairs, all increasing

@@ -23,6 +23,10 @@ The two covergroups define 113 recovery and 1,667 delivery bins. Coverage refers
 
 Iteration 3's detailed FSM analysis found all 2,624 connected state bins and 3,936 connected transition bins hit across two mesh hierarchies. Each mesh has 72 disconnected lanes because 18 boundary inputs lack neighbors. Their unvisited states and transitions remain in the raw result. No waiver is applied.
 
+## Deadlock stress tests
+
+[QuestaSim results and PDF](deadlock/) cover 240 completed batches and 187,200 checked flits. All five seeds matched the Verilator results. The separate routing model checks escape ordering. Full RTL deadlock freedom remains unproven.
+
 ## Iteration 6 portable simulation
 
 [Verilator output](verilator_iteration6.txt) records the route grid test, smoke and mesh runs with seed 5020. Each extended top checked 76,736 directed flits and observed all 248 directed link/VC combinations carrying single-flit packets. The standalone route test passed 5,120 comparisons.

@@ -18,6 +18,7 @@ This Group 5 design extends the virtual-channel router from C-DAC's [earlier Tra
 | RTL coverage progression | 42.60% (initial design) → 45.42% (optimized baseline) → **77.11%** |
 | Functional coverage | **100%** of the 1,780 defined bins across two covergroups |
 | Single-flit traffic | All 248 connected directional link and VC combinations |
+| [Deadlock stress report](NoC/reports/deadlock/NoC_QuestaSim_Stress_Report.pdf) | 240 batches drained, 19,200 packets and 187,200 flits checked across five seeds |
 | Standalone scoreboard | 4,800 flits delivered, 24,000 field checks passed |
 | ZedBoard implementation (December 31, 2026) | **50 MHz**, 39,314 LUTs (73.90%), WNS +3.577 ns, WHS +0.024 ns |
 | FPGA bitstream and deployment | **Generated and programmed successfully** on a physical ZedBoard |
@@ -79,6 +80,8 @@ Use the ordered [`rtl_only.f`](NoC/rtl_only.f) source list when compiling. Do no
 [Run individual block tests](NoC/verification/unit/README.md) for ten router blocks and one single-router integration test. Each test can run independently of the mesh regression.
 
 The [coverage review](NoC/reports/LINE_REVIEW.md) links observed line misses to the new single-flit, diagonal and grid tests. Standard runs create Iteration6_Reports.zip with detailed and summary reports.
+
+[Run the deadlock stress tests](NoC/verification/deadlock/) separately. All five QuestaSim runs matched the Verilator batch records and final counters. No deadlock was observed in the tested workloads.
 
 ## Run the standard regression
 
