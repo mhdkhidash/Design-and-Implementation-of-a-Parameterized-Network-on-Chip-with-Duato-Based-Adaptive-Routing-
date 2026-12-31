@@ -1,5 +1,7 @@
 # Verification guide
 
+[Run individual block tests](verification/unit/README.md) for ten router blocks and one single-router integration test. Each test can run independently of the mesh regression.
+
 ```mermaid
 flowchart TD
   A["Seed and traffic schedule"] --> B["Credit-aware source driver"]
