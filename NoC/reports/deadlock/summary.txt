@@ -1,0 +1,5 @@
+# PASS tb_deadlock_stress seed=5020 batches=48 packets=3840 flits=37440 max_quiet=1 max_stream_gap=1303 VC0_grants=1779 adaptive_to_0=1163 zero_to_adaptive=626 blocked_stream_cycles=414882
+# PASS tb_deadlock_stress seed=5021 batches=48 packets=3840 flits=37440 max_quiet=1 max_stream_gap=1303 VC0_grants=1771 adaptive_to_0=1153 zero_to_adaptive=620 blocked_stream_cycles=414868
+# PASS tb_deadlock_stress seed=5022 batches=48 packets=3840 flits=37440 max_quiet=1 max_stream_gap=1303 VC0_grants=1759 adaptive_to_0=1145 zero_to_adaptive=610 blocked_stream_cycles=414776
+# PASS tb_deadlock_stress seed=5023 batches=48 packets=3840 flits=37440 max_quiet=1 max_stream_gap=1303 VC0_grants=1776 adaptive_to_0=1150 zero_to_adaptive=608 blocked_stream_cycles=414675
+# PASS tb_deadlock_stress seed=5024 batches=48 packets=3840 flits=37440 max_quiet=1 max_stream_gap=1303 VC0_grants=1761 adaptive_to_0=1141 zero_to_adaptive=607 blocked_stream_cycles=414691

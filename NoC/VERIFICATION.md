@@ -18,6 +18,10 @@ flowchart TD
   C -->|"RTL coverage"| K
 ```
 
+## Deadlock stress tests
+
+[Run the six traffic patterns](verification/deadlock/) and [inspect the per-seed results](reports/deadlock/). This suite checks stream progress, packet delivery, credit restoration and complete mesh drainage separately from the coverage regression.
+
 ## Iteration 6
 
 The two extended mesh tops retain all prior traffic. They add 3,968 flits in reservation tests and 3,840 in diagonal tests. Every normal directed phase checks 76,736 flits before the original workload. Single-flit coverage is checked by sampling the actual link valid, VC ID and flit type. The 48 diagonal displacements cover all 240 ordered pairs that differ in both axes, with four input VCs and four flits per packet.
