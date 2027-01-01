@@ -208,7 +208,7 @@ The simulation scripts use PowerShell. The Vivado build uses Tcl.
 
 Use the ordered [`rtl_only.f`](NoC/rtl_only.f) source list when compiling. Do not compile every SystemVerilog file recursively; the verification folders include alternative testbench versions.
 
-The PL-only build retains a ZPS7-1 warning and a control-set utilization advisory. ILA/VIO instrumentation is not part of this validated build.
+
 
 ### Team
 
