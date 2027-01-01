@@ -4,30 +4,34 @@
 
 <img width="2064" height="512" alt="C-DAC PGCP VLSI Project Group 5" src="https://github.com/user-attachments/assets/3c4f401e-2259-4f24-b2ae-f89bedbcd879" />
 
-A SystemVerilog mesh of credit-controlled routers. The verification and hardware demo use a 4 × 5 mesh of 20 routers. Each input has four virtual channels with four flit slots per channel. The optimized router registers one VC request per cycle. Independently reserved packets can traverse different outputs in parallel.
+## 1. Highlights
 
-This Group 5 design extends the virtual-channel router from C-DAC's [earlier Track B NoC project](https://github.com/cdacvlsiprojects/feb2026/tree/main/Design-and-Implementation-of-Parameterized-Network-On-Chip-Router). The current implementation and verification results below are specific to the optimized Duato-based variant.
+A SystemVerilog mesh of credit-controlled routers. The verification and hardware demo use a 4 × 5 mesh of 20 routers. Each input has four virtual channels with four flit slots per channel. The optimized router registers one VC request per cycle. Independently reserved packets can traverse different outputs in parallel.
 
 **New to the project?** Start with the [reading roadmap](#reading-roadmap), then follow the [simulation instructions](#run-the-standard-regression).
 
-## Results at a glance
+## 2. Router implementations
 
-| Measurement | Result |
+This Group 5 design extends the virtual-channel router from C-DAC's [earlier Track B NoC project](https://github.com/cdacvlsiprojects/feb2026/tree/main/Design-and-Implementation-of-Parameterized-Network-On-Chip-Router). The current implementation and verification results below are specific to the optimized Duato-based variant.
+
+| Level | Entry point | Role |
+|---|---|---|
+| Single router | [`duato_router_top.sv`](NoC/rtl/duato_router_top.sv) | Five ports with per-VC buffering, allocation and a 5 × 5 crossbar |
+| Mesh | [`duato_mesh_top.sv`](NoC/rtl/duato_mesh_top.sv) | Connects instances of the same router with directional links and return credits |
+
+## 3. Repository layout
+
+| Path | Contents |
 |---|---|
-| QuestaSim 2021.1 standard regression | **77.11% RTL code coverage by instance** across 2,687 entries |
-| RTL coverage progression | 42.60% (initial design) → 45.42% (optimized baseline) → **77.11%** |
-| Functional coverage | **100%** of the 1,780 defined bins across two covergroups |
-| Single-flit traffic | All 248 connected directional link and VC combinations |
-| [Deadlock stress report](NoC/reports/deadlock/NoC_QuestaSim_Stress_Report.pdf) | 240 batches drained, 19,200 packets and 187,200 flits checked across five seeds |
-| Standalone scoreboard | 4,800 flits delivered, 24,000 field checks passed |
-| ZedBoard implementation (December 31, 2026) | **50 MHz**, 39,314 LUTs (73.90%), WNS +3.577 ns, WHS +0.024 ns |
-| FPGA bitstream and deployment | **Generated and programmed successfully** on a physical ZedBoard |
-| On-board self-test | **PASS — 4,800 flits, 1,600 source–destination–injection-VC combinations**, no failure indicated |
-| Estimated on-chip power | 342 mW (medium confidence; not a board measurement) |
+| [`NoC/rtl/`](NoC/rtl/) | SystemVerilog package, router blocks and mesh |
+| [`NoC/sim/`](NoC/sim/) | Simulation testbenches and standalone scoreboard |
+| [`NoC/verification/`](NoC/verification/) | Route, recovery, unit and deadlock stress tests |
+| [`NoC/closure/`](NoC/closure/) | Extended traffic tests and coverage analysis |
+| [`NoC/fpga/`](NoC/fpga/) | ZedBoard wrapper and constraints |
+| [`NoC/reports/`](NoC/reports/) | Verification results and Vivado reports |
+| [`NoC/docs/`](NoC/docs/) | Board setup and demonstration instructions |
 
-Final coverage figures are from the December 30, 2026 run. Earlier results used different RTL and verification configurations; the optimized baseline and subsequent verification iterations are distinguished in the results report. The regression command below regenerates the QuestaSim reports. The coverage figures are not a formal proof of correctness. The December 31, 2026 Vivado 2025.1 ZedBoard run passed synthesis, placement, routing and all user-specified timing constraints. The bitstream was programmed over JTAG and the physical board's self-test indicated PASS (LD0 on, LD1 off, LD2 blinking, LD3 on). The PL-only build retains a ZPS7-1 warning and a control-set utilization advisory. See [hardware validation evidence](NoC/reports/zedboard_2026-12-31/README.md). ILA/VIO instrumentation is not part of this validated build. See [test scope and results](NoC/reports/RESULTS.md).
-
-## Router architecture
+### Router architecture
 
 ```mermaid
 flowchart TD
@@ -47,7 +51,22 @@ flowchart TD
 
 VC1–VC3 use minimal adaptive directions. The allocator ranks free adaptive VCs by downstream credits and uses VC0 in the XY direction when adaptive options are unavailable. Allocation is per hop. This version allows a packet arriving on VC0 to return to an adaptive VC. Deadlock freedom has not been formally established for these rules.
 
-## Reading roadmap
+### Results at a glance
+
+| Measurement | Result |
+|---|---|
+| QuestaSim 2021.1 standard regression | **77.11% RTL code coverage by instance** across 2,687 entries |
+| RTL coverage progression | 42.60% (initial design) → 45.42% (optimized baseline) → **77.11%** |
+| Functional coverage | **100%** of the 1,780 defined bins across two covergroups |
+| Single-flit traffic | All 248 connected directional link and VC combinations |
+| [Deadlock stress report](NoC/reports/deadlock/NoC_QuestaSim_Stress_Report.pdf) | 240 batches drained, 19,200 packets and 187,200 flits checked across five seeds |
+| Standalone scoreboard | 4,800 flits delivered, 24,000 field checks passed |
+| ZedBoard implementation (December 31, 2026) | **50 MHz**, 39,314 LUTs (73.90%), WNS +3.577 ns, WHS +0.024 ns |
+| FPGA bitstream and deployment | **Generated and programmed successfully** on a physical ZedBoard |
+| On-board self-test | **PASS — 4,800 flits, 1,600 source–destination–injection-VC combinations**, no failure indicated |
+| Estimated on-chip power | 342 mW (medium confidence; not a board measurement) |
+
+### Reading roadmap
 
 Follow these steps in order. All source files are inside the [NoC project folder](NoC/).
 
@@ -63,7 +82,7 @@ Follow these steps in order. All source files are inside the [NoC project folder
 | 8 | [`VERIFICATION.md`](NoC/VERIFICATION.md), [`run_closure.ps1`](NoC/run_closure.ps1), [`RESULTS.md`](NoC/reports/RESULTS.md) | Run the complete QuestaSim regression, inspect coverage and understand the measured results. |
 | 9 | [`demo.sv`](NoC/demo.sv), [`fpga/`](NoC/fpga/), [`build.tcl`](NoC/build.tcl) | Move from simulation to synthesis, implementation and the ZedBoard demo. Follow the [board guide](NoC/docs/ZEDBOARD.md). |
 
-### Follow a packet
+#### Follow a packet
 
 For a packet travelling from router (0,0) to (1,0):
 
@@ -73,17 +92,36 @@ For a packet travelling from router (0,0) to (1,0):
 4. Body and tail flits follow the reserved path. The tail releases the reservation, and each FIFO pop returns a credit to the upstream router.
 5. At (1,0), the destination matches the router coordinates, so the packet is delivered to its Local port.
 
-Use the ordered [`rtl_only.f`](NoC/rtl_only.f) source list when compiling. Do not compile every SystemVerilog file recursively; the verification folders include alternative testbench versions.
-
-## Verification scope
+### Verification scope
 
 [Run individual block tests](NoC/verification/unit/README.md) for ten router blocks and one single-router integration test. Each test can run independently of the mesh regression.
 
-The [coverage review](NoC/reports/LINE_REVIEW.md) links observed line misses to the new single-flit, diagonal and grid tests. Standard runs create Iteration6_Reports.zip with detailed and summary reports.
-
 [Run the deadlock stress tests](NoC/verification/deadlock/) separately. All five QuestaSim runs matched the Verilator batch records and final counters. No deadlock was observed in the tested workloads.
 
-## Run the standard regression
+## 4. Verification and coverage
+
+Final coverage figures are from the December 30, 2026 run. Earlier results used different RTL and verification configurations; the optimized baseline and subsequent verification iterations are distinguished in the results report. The regression command below regenerates the QuestaSim reports. The coverage figures are not a formal proof of correctness.
+
+The [coverage review](NoC/reports/LINE_REVIEW.md) links observed line misses to the new single-flit, diagonal and grid tests. Standard runs create Iteration6_Reports.zip with detailed and summary reports.
+
+## 5. FPGA implementation
+
+The December 31, 2026 Vivado 2025.1 ZedBoard run passed synthesis, placement, routing and all user-specified timing constraints. The bitstream was programmed over JTAG and the physical board's self-test indicated PASS (LD0 on, LD1 off, LD2 blinking, LD3 on). See [hardware validation evidence](NoC/reports/zedboard_2026-12-31/README.md).
+
+## 6. Configuration
+
+| Parameter | Verified configuration | Definition |
+|---|---|---|
+| `NX`, `NY` | 4 × 5 | Mesh dimensions in [`demo.sv`](NoC/demo.sv) |
+| `NUM_PORTS` | 5 | Fixed ports per router |
+| `NUM_VCS` | 4 | Virtual channels per input |
+| `VC_DEPTH` | 4 | Flit slots per VC FIFO |
+| `FLIT_WIDTH` | 32 bits | Flit width |
+| `X_WIDTH`, `Y_WIDTH` | 4 bits each | Destination coordinate widths |
+
+See [`duato_pkg.sv`](NoC/rtl/duato_pkg.sv) for the shared parameters.
+
+### Run the standard regression
 
 Extract or clone to a short path on Windows. Open PowerShell at the repository root with QuestaSim on PATH, then enter the project folder:
 
@@ -94,13 +132,42 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\run_closure.ps1
 
 The script uses five mesh seeds and writes reports under `NoC/iteration6_standard_<timestamp>`. For a quick smoke run append `-Runs 1`. The full comparison uses all five seeds. See [verification guide](NoC/VERIFICATION.md) for the test architecture and [measured results](NoC/reports/RESULTS.md) for the regression history.
 
-## Build the ZedBoard demo
+### Build the ZedBoard demo
 
 In a fresh Vivado Tcl session, change into `NoC/` and run `source build.tcl`. The script targets xc7z020clg484-1. Follow [board instructions](NoC/docs/ZEDBOARD.md) to check timing, resource use and pin assignments before programming. The hardware design does not import simulation sources.
 
-## Team
+## 7. Documentation
 
+- [Verification guide](NoC/VERIFICATION.md)
+- [Unit test instructions and results](NoC/verification/unit/README.md)
+- [Deadlock stress tests and route model](NoC/verification/deadlock/README.md)
+- [ZedBoard setup and demonstration](NoC/docs/ZEDBOARD.md)
+
+See [test scope and results](NoC/reports/RESULTS.md).
+
+## 8. Tools and software versions
+
+| Tool | Version | Use |
+|---|---|---|
+| QuestaSim | 2021.1 | Simulation and coverage |
+| Verilator | 5.054 | Independent stress regression |
+| Vivado | 2025.1 | Synthesis, implementation and board programming |
+| Python | 3 | Escape route analysis |
+
+The simulation scripts use PowerShell. The Vivado build uses Tcl.
+
+## 9. Important notes
+
+Use the ordered [`rtl_only.f`](NoC/rtl_only.f) source list when compiling. Do not compile every SystemVerilog file recursively; the verification folders include alternative testbench versions.
+
+The PL-only build retains a ZPS7-1 warning and a control-set utilization advisory. ILA/VIO instrumentation is not part of this validated build.
+
+### Team
 
 **Students** · Md. Abdul Kalam, Md. Fawaz Ansari, Md. Khidash, P. Ananditha
 
 **Mentors** · Mr. Abhinandan, Mr. Khalid
+
+## 10. License
+
+This repository does not include a license file.
