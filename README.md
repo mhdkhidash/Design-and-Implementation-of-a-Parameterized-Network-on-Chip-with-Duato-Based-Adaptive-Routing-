@@ -131,6 +131,29 @@ The [coverage review](NoC/reports/LINE_REVIEW.md) links observed line misses to 
 
 ## 5. FPGA implementation
 
+The [ZedBoard wrapper](NoC/fpga/zed_noc.sv) runs the [hardware self-test](NoC/demo.sv) on all 20 routers. An MMCM derives the 50 MHz mesh clock from the 100 MHz board clock. The [XDC file](NoC/fpga/zedboard.xdc) defines the pin assignments and input clock.
+
+| Design | Device | Mesh clock | [Post-route timing](NoC/reports/zedboard_2026-12-31/timing.rpt) |
+|---|---|---|---|
+| 4 × 5 mesh (`zed_noc`) | XC7Z020-CLG484-1 | 50 MHz (20 ns) | WNS +3.577 ns, WHS +0.024 ns, TNS and THS 0 ns |
+
+The [implemented design](NoC/reports/zedboard_2026-12-31/utilization.rpt) used **39,314 LUTs**, **14,715 registers** and **10,568 slices**. Vivado [routed all 53,042 nets](NoC/reports/zedboard_2026-12-31/route.rpt) with zero routing errors.
+
+### Batch build
+
+Simulate the [demo testbench](NoC/sim/tb_demo.sv) first. Then run the [build script](NoC/build.tcl) from the repository root in the Vivado 2025.1 Command Prompt.
+
+```bat
+cd NoC
+vivado -mode batch -source build.tcl
+```
+
+Before programming `zed_noc.bit` over JTAG, review `timing.rpt`, `route.rpt` and `drc.rpt` in the new `NoC/build_<timestamp>/` directory.
+
+### Hardware validation
+
+The self-test checks 1,600 three-flit packets over 80 rounds. A pass requires all 4,800 flits to arrive in order with the expected data and all outstanding injection credits to return.
+
 The December 31, 2026 Vivado 2025.1 ZedBoard run passed synthesis, placement, routing and all user-specified timing constraints. The bitstream was programmed over JTAG and the physical board's self-test indicated PASS (LD0 on, LD1 off, LD2 blinking, LD3 on). See [hardware validation evidence](NoC/reports/zedboard_2026-12-31/README.md).
 
 ## 6. Configuration
