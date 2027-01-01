@@ -100,6 +100,31 @@ For a packet travelling from router (0,0) to (1,0):
 
 ## 4. Verification and coverage
 
+The [SystemVerilog testbenches](NoC/VERIFICATION.md) use credit-aware traffic generators, monitors, a scoreboard, RTL assertions and functional covergroups. They check packet delivery, flit order and credit returns across the 4 × 5 mesh.
+
+### Traffic patterns and test scenarios
+
+- All source, destination and injection VC combinations, including local delivery
+- Single-flit transfers and multi-flit packets with VC reservations
+- Opposing diagonal routes and traffic between opposite coordinates
+- Hotspot, transpose, cyclic shift and random destinations
+- Backpressure, credit exhaustion and recovery
+- Adaptive VC selection, XY escape and return to adaptive VCs
+- Invalid destination encodings, FIFO boundary conditions and reset
+
+### Measured results
+
+| Verification flow | Result |
+|---|---|
+| [Individual block and router tests](NoC/verification/unit/README.md) | 11/11 testbenches passed with zero simulation errors |
+| [Standalone scoreboard](NoC/sim/tb_scoreboard.sv) | 4,800/4,800 flits delivered, 24,000 field checks passed, 0 failed |
+| [Mesh regression](NoC/closure/tb_mesh_cov.sv) | 1,600/1,600 source–destination–injection VC combinations and 248/248 connected directional link–VC combinations exercised |
+| [Deadlock stress tests](NoC/reports/deadlock/README.md) | All 240 batches drained across five seeds, covering 19,200 packets and 187,200 flits |
+| [RTL code coverage](NoC/reports/RESULTS.md) | **77.11%** by instance across 2,687 entries |
+| [Functional coverage](NoC/reports/RESULTS.md) | **100%** of 1,780 defined bins across two covergroups (1,667 delivery and 113 recovery) |
+
+The two coverage percentages come from the Iteration 6 QuestaSim regression. The unit tests, standalone scoreboard and deadlock stress runs are separate and do not contribute to those percentages.
+
 Final coverage figures are from the December 30, 2026 run. Earlier results used different RTL and verification configurations; the optimized baseline and subsequent verification iterations are distinguished in the results report. The regression command below regenerates the QuestaSim reports. The coverage figures are not a formal proof of correctness.
 
 The [coverage review](NoC/reports/LINE_REVIEW.md) links observed line misses to the new single-flit, diagonal and grid tests. Standard runs create Iteration6_Reports.zip with detailed and summary reports.
